@@ -99,7 +99,8 @@ export const getHistory = (locale) => localize(history, locale);
 
 /**
  * @typedef {{ slug: string, name: string, category: string, description: string, unit?: string,
- *   images: string[], price?: string, months?: number[], inStock?: boolean }} Product
+ *   images: string[], price?: string, months?: number[], inStock?: boolean,
+ *   result?: { before?: string, after?: string, caption?: string } }} Product
  */
 /** catalogue products, by category order then name. @param {string | null | undefined} locale @returns {Product[]} */
 export function getProducts(locale) {

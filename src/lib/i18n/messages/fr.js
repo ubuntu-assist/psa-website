@@ -103,6 +103,14 @@ export default {
     error: 'Échec de l’envoi, réessayez.'
   },
 
+  results: {
+    titlePre: 'Résultats ',
+    titleEm: 'sur le terrain',
+    intro: 'La même parcelle, sans puis avec nos produits. Glissez le curseur pour comparer.',
+    before: 'Avant',
+    after: 'Après',
+    slider: 'Comparer avant et après'
+  },
   catalogue: {
     titlePre: 'Le ',
     titleEm: 'catalogue',
@@ -524,6 +532,8 @@ export default {
 
   footer: {
     tagline: "Pensons et semons l'avenir.",
+    bigLinePre: 'Semons ',
+    bigLineEm: "l'avenir",
     navTitle: 'Navigation',
     contactTitle: 'Contact',
     followTitle: 'Suivez-nous',

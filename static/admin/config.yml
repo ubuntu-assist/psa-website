@@ -88,6 +88,17 @@ collections:
       - { name: unit, label: Unité, widget: string, required: false, i18n: true, hint: 'Ex. le plant, le sac de 20 kg.' }
       - { name: months, label: Mois de disponibilité / de saison, widget: select, multiple: true, required: false, i18n: duplicate, options: [{ label: Janvier, value: 1 }, { label: Février, value: 2 }, { label: Mars, value: 3 }, { label: Avril, value: 4 }, { label: Mai, value: 5 }, { label: Juin, value: 6 }, { label: Juillet, value: 7 }, { label: Août, value: 8 }, { label: Septembre, value: 9 }, { label: Octobre, value: 10 }, { label: Novembre, value: 11 }, { label: Décembre, value: 12 }] }
       - { name: inStock, label: Disponible, widget: boolean, default: true, i18n: duplicate }
+      - name: result
+        label: Résultat avant / après
+        hint: "Deux photos de la même parcelle (même cadrage), sans puis avec le produit. Affichées sur la page Produits avec un curseur à glisser. Laisser vide si vous n'en avez pas."
+        widget: object
+        required: false
+        collapsed: true
+        i18n: true
+        fields:
+          - { name: before, label: Photo avant, widget: image, required: false, i18n: duplicate }
+          - { name: after, label: Photo après, widget: image, required: false, i18n: duplicate }
+          - { name: caption, label: Légende, widget: string, required: false, i18n: true, hint: 'Ex. Chou, même parcelle, 6 semaines après application de Mu Boost.' }
 
   # ───────────────────────── Équipe, partenaires, médiathèque ─────────────────────────
   - name: site

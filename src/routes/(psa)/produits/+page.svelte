@@ -4,7 +4,9 @@
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import ScanSection from '$lib/psa/ScanSection.svelte';
   import Catalogue from '$lib/psa/Catalogue.svelte';
+  import Results from '$lib/psa/Results.svelte';
   import { reveal } from '$lib/psa/reveal.js';
+  import { clipReveal, hoverImage } from '$lib/psa/motion.js';
   import { categories as catCfg, waAgri } from '$lib/psa/data.js';
 
   const categories = $derived(
@@ -90,6 +92,7 @@
       <li class="shrink-0">
         <a
           href="#{c.slug}"
+          use:hoverImage={{ src: c.image ? '/assets/images/' + c.image : '', contain: c.fit !== 'cover' }}
           class="flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-bold transition-colors duration-300 {active === c.slug
             ? 'bg-forest text-paper'
             : 'text-ink/60 hover:bg-cream hover:text-ink'}"
@@ -119,8 +122,8 @@
           ? 'lg:bg-cream'
           : 'lg:bg-paper'}"
       >
-        <div class="col-span-12 lg:col-span-6 {i % 2 ? 'lg:order-2' : ''}" use:reveal>
-          <div class="relative overflow-hidden rounded-[32px] {c.tone} {c.fit === 'cover' ? '' : 'p-8 md:p-12'}">
+        <div class="col-span-12 lg:col-span-6 {i % 2 ? 'lg:order-2' : ''}">
+          <div class="relative overflow-hidden rounded-[32px] {c.tone} {c.fit === 'cover' ? '' : 'p-8 md:p-12'}" use:clipReveal>
             {#if c.image && c.fit === 'cover'}
               <img src="/assets/images/{c.image}" alt={c.titre} loading="lazy" class="aspect-[4/3] w-full object-cover" />
             {:else if c.image}
@@ -170,6 +173,7 @@
   {/each}
 </div>
 
+<Results />
 <Catalogue />
 
 <!-- Alimentation & Santé -->
@@ -186,6 +190,7 @@
         <span class="btn-primary mt-8">{$_('produitsPage.santeCta')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></span>
       </div>
       <img
+        use:clipReveal={{ shape: 'curtain' }}
         src="/assets/images/home_one_contact_img.jpg"
         alt=""
         loading="lazy"

@@ -59,6 +59,8 @@
   });
   const ease = (/** @type {number} */ t) => 1 - Math.pow(1 - t, 3);
 
+  let openSector = $state(0);
+
   // bento layout for the 7 categories (4-col grid, 3 rows on desktop)
   const bento = [
     'sm:col-span-2 lg:col-span-2 lg:row-span-2',
@@ -192,36 +194,65 @@
       </div>
     </div>
 
-    <div class="grid gap-4 pt-14 sm:grid-cols-2 lg:grid-cols-4">
+    <!-- expanding panels (codrops « Expanding Cards »): hover / focus widens one sector on
+         desktop; on touch the first tap opens a panel, the second follows its link -->
+    <ul class="flex flex-col gap-3 pt-14 lg:h-[560px] lg:flex-row" use:reveal>
       {#each secteurs as s, i}
-        <a
-          href={s.href}
-          use:reveal={{ delay: i * 90 }}
-          class="group flex flex-col overflow-hidden rounded-[28px] {s.tone} p-2.5 transition-transform duration-500 hover:-translate-y-1.5"
+        {@const on = openSector === i}
+        <li
+          class="group relative overflow-hidden rounded-[28px] bg-forest transition-[flex-grow,height] duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] lg:h-auto {on
+            ? 'h-[400px] lg:flex-[3.4]'
+            : 'h-[96px] lg:flex-[1]'}"
+          onpointerenter={(e) => e.pointerType === 'mouse' && (openSector = i)}
         >
-          <div class="relative aspect-[4/3] overflow-hidden rounded-[20px]">
+          <a
+            href={s.href}
+            class="absolute inset-0 block text-paper"
+            aria-expanded={on}
+            onfocus={(e) => e.currentTarget.matches(':focus-visible') && (openSector = i)}
+            onclick={(e) => {
+              if (!on) {
+                e.preventDefault();
+                openSector = i;
+              }
+            }}
+          >
             <img
               src="/assets/images/{s.image}"
               alt=""
               loading="lazy"
-              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              class="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 {on ? 'scale-100' : 'scale-110'}"
             />
-            <span class="absolute left-3 top-3 rounded-full bg-paper/90 px-2.5 py-1 font-display text-sm backdrop-blur">0{i + 1}</span>
+            <span class="absolute inset-0 bg-gradient-to-t from-forest via-forest/50 transition-opacity duration-700 {on ? 'to-transparent' : 'to-forest/40'}"></span>
+
+            <span class="absolute left-4 top-4 rounded-full bg-paper/90 px-2.5 py-1 font-display text-sm text-ink backdrop-blur max-lg:top-1/2 max-lg:-translate-y-1/2 {on ? 'max-lg:top-4 max-lg:translate-y-0' : ''}">0{i + 1}</span>
+
+            <!-- collapsed label: horizontal on mobile, vertical on desktop -->
             <span
-              class="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-paper transition-all duration-500 group-hover:rotate-[-45deg] group-hover:bg-forest group-hover:text-paper"
+              class="absolute flex items-center gap-2 font-display text-xl transition-opacity duration-300 max-lg:left-16 max-lg:top-1/2 max-lg:-translate-y-1/2 lg:bottom-6 lg:left-1/2 lg:-translate-x-1/2 lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-2xl {on
+                ? 'opacity-0'
+                : 'opacity-100 delay-300'}"
+              aria-hidden={on}
             >
-              <i class="ph-bold ph-arrow-right"></i>
+              <i class="ph-bold {s.icon} text-sun lg:rotate-90"></i>{s.heading}
             </span>
-          </div>
-          <div class="flex flex-1 flex-col p-5 pt-6">
-            <h3 class="t-h4 flex items-start gap-2">
-              <i class="ph-bold {s.icon} mt-1 text-lg text-moss"></i>{s.heading}
-            </h3>
-            <p class="pt-2 text-sm text-ink/70">{s.text}</p>
-          </div>
-        </a>
+
+            <!-- expanded content -->
+            <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-6 transition-[opacity,translate] duration-500 md:p-8 {on
+                ? 'translate-y-0 opacity-100 delay-300'
+                : 'pointer-events-none translate-y-4 opacity-0'}">
+              <span class="block max-w-[440px]">
+                <span class="t-h3 flex items-start gap-2"><i class="ph-bold {s.icon} mt-1.5 text-xl text-sun"></i>{s.heading}</span>
+                <span class="block pt-3 text-sm text-paper/80 md:text-base">{s.text}</span>
+              </span>
+              <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-sun text-ink transition-transform duration-500 group-hover:-rotate-45">
+                <i class="ph-bold ph-arrow-right"></i>
+              </span>
+            </span>
+          </a>
+        </li>
       {/each}
-    </div>
+    </ul>
   </div>
 </section>
 

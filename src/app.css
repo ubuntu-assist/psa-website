@@ -632,6 +632,86 @@ input[type="number"] {
   transform: none;
 }
 
+/* Clip-path reveals (driven by the `clipReveal` action) */
+.clip-reveal {
+  transition: clip-path 1.2s cubic-bezier(0.7, 0, 0.2, 1) var(--clip-delay, 0ms);
+}
+.clip-reveal.clip-arch {
+  clip-path: inset(100% 0 0 0 round 50% 50% 0 0);
+}
+.clip-reveal.clip-curtain {
+  clip-path: inset(0 100% 0 0 round 0 0 0 0);
+}
+.clip-reveal.is-in {
+  clip-path: inset(0 0 0 0 round 0 0 0 0);
+}
+.clip-reveal img {
+  scale: 1.15;
+  transition: scale 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--clip-delay, 0ms);
+}
+.clip-reveal.is-in img {
+  scale: 1;
+}
+
+/* Mobile menu: links rise from behind their row's mask, then the footer fades in */
+@keyframes psa-line {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes psa-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.menu-line {
+  animation: psa-line 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.menu-foot {
+  animation: psa-fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-line,
+  .menu-foot {
+    animation: none;
+  }
+}
+
+/* Cursor-following preview (driven by the `hoverImage` action) */
+.hover-img {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 240px;
+  height: 300px;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f4ede2;
+  clip-path: inset(100% 0 0 0 round 20px);
+  transition: clip-path 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.hover-img.is-on {
+  clip-path: inset(0 0 0 0 round 20px);
+}
+.hover-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.25;
+  transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hover-img.is-on img {
+  scale: 1;
+}
+.hover-img.is-contain img {
+  object-fit: contain;
+  padding: 20px;
+  mix-blend-mode: multiply;
+}
+
 /* Infinite marquee */
 @keyframes psa-marquee {
   to {

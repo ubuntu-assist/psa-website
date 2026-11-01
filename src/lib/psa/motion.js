@@ -3,6 +3,8 @@
 // the visitor asks for reduced motion.
 //   magnetic  ← codrops/MagneticButtons
 //   burst     ← codrops/ParticleEffectsButtons (seeds & leaves instead of dots)
+//   hoverImage ← codrops/ImageRevealHover (cursor-following preview on lists)
+//   clipReveal ← codrops on-scroll image reveals (arch / curtain masks)
 //   scrollProgress — shared engine for the scroll-scrubbed effects
 
 export const reducedMotion = () =>
@@ -129,4 +131,112 @@ export function burst(el, count = 16) {
     );
   }
   setTimeout(() => layer.remove(), 1500);
+}
+
+// one floating preview shared by every `hoverImage` element on the page
+/** @type {{ show: (src: string, contain: boolean, x: number, y: number, owner: object) => void, move: (x: number, y: number) => void, hide: (owner: object) => void } | null} */
+let floater = null;
+const W = 240;
+const H = 300;
+const getFloater = () => {
+  if (floater) return floater;
+  const el = document.createElement('div');
+  el.className = 'hover-img';
+  el.setAttribute('aria-hidden', 'true');
+  const img = document.createElement('img');
+  img.alt = '';
+  el.append(img);
+  document.body.append(el);
+  const pos = { x: 0, y: 0 };
+  const cur = { x: 0, y: 0 };
+  /** @type {object | null} */
+  let owner = null;
+  let raf = 0;
+  const loop = () => {
+    cur.x = lerp(cur.x, pos.x, 0.14);
+    cur.y = lerp(cur.y, pos.y, 0.14);
+    // sits below-right of the cursor, kept on screen; tilts with the lag
+    const x = Math.min(cur.x + 28, innerWidth - W - 16);
+    const y = Math.min(cur.y + 28, innerHeight - H - 16);
+    const tilt = Math.max(-8, Math.min(8, (pos.x - cur.x) * 0.06));
+    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+    raf = owner || Math.abs(pos.x - cur.x) + Math.abs(pos.y - cur.y) > 0.5 ? requestAnimationFrame(loop) : 0;
+  };
+  floater = {
+    show(src, contain, x, y, o) {
+      if (!owner) Object.assign(cur, { x, y });
+      Object.assign(pos, { x, y });
+      owner = o;
+      img.src = src;
+      el.classList.toggle('is-contain', contain);
+      el.classList.add('is-on');
+      if (!raf) raf = requestAnimationFrame(loop);
+    },
+    move(x, y) {
+      Object.assign(pos, { x, y });
+    },
+    hide(o) {
+      if (owner !== o) return;
+      owner = null;
+      el.classList.remove('is-on');
+    }
+  };
+  return floater;
+};
+
+/**
+ * Shows a photo that follows the cursor while hovering the element (desktop only).
+ * @param {HTMLElement} node
+ * @param {{ src?: string, contain?: boolean }} opts — `contain` for product packshots
+ */
+export function hoverImage(node, opts) {
+  if (reducedMotion() || !finePointer()) return;
+  let o = opts;
+  const me = {};
+  /** @param {PointerEvent} e */
+  const enter = (e) => o.src && innerWidth >= 992 && getFloater().show(o.src, !!o.contain, e.clientX, e.clientY, me);
+  /** @param {PointerEvent} e */
+  const move = (e) => floater?.move(e.clientX, e.clientY);
+  const leave = () => floater?.hide(me);
+  node.addEventListener('pointerenter', enter);
+  node.addEventListener('pointermove', move);
+  node.addEventListener('pointerleave', leave);
+  node.addEventListener('click', leave);
+  return {
+    /** @param {{ src?: string, contain?: boolean }} next */
+    update: (next) => (o = next),
+    destroy() {
+      leave();
+      node.removeEventListener('pointerenter', enter);
+      node.removeEventListener('pointermove', move);
+      node.removeEventListener('pointerleave', leave);
+      node.removeEventListener('click', leave);
+    }
+  };
+}
+
+/**
+ * Uncovers the element with a mask the first time it scrolls into view: `arch` rises
+ * from the bottom with a rounded top (the arch motif of the page headers), `curtain`
+ * wipes from the left. A photo inside settles from a slight zoom. Like `reveal`, elements
+ * already on screen at mount are left alone.
+ * @param {HTMLElement} node
+ * @param {{ shape?: 'arch' | 'curtain', delay?: number }} [opts]
+ */
+export function clipReveal(node, { shape = 'arch', delay = 0 } = {}) {
+  if (typeof IntersectionObserver === 'undefined' || reducedMotion()) return;
+  if (node.getBoundingClientRect().top < innerHeight * 0.9) return;
+  node.classList.add('clip-reveal', 'clip-' + shape);
+  if (delay) node.style.setProperty('--clip-delay', delay + 'ms');
+  const io = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) return;
+      node.classList.add('is-in');
+      io.disconnect();
+    },
+    { threshold: 0.15 }
+  );
+  // watch the parent: a fully clipped element has no visible area, so it would never intersect
+  io.observe(node.parentElement || node);
+  return { destroy: () => io.disconnect() };
 }

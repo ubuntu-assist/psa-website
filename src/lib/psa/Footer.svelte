@@ -1,7 +1,8 @@
 <script>
   import { _, json, locale } from 'svelte-i18n';
   import { newsletterSchema } from './schemas.js';
-  import { burst } from './motion.js';
+  import { onMount } from 'svelte';
+  import { burst, scrollProgress, reducedMotion } from './motion.js';
   import { toast } from './toast.svelte.js';
   import { NIU, RC, TEL_1, TEL_2, TEL_1_HREF, TEL_2_HREF, EMAIL, LINKS, socials } from './data.js';
 
@@ -23,6 +24,16 @@
       { href: '/contact', key: 'nav.contact' }
     ]
   ];
+
+  // uncover: the content starts tucked up under the page's rounded edge and settles as
+  // the footer scrolls in, so the page seems to slide off it (codrops footer reveals)
+  /** @type {HTMLElement | undefined} */
+  let foot = $state();
+  let lift = $state(0);
+  onMount(() => {
+    if (reducedMotion() || !foot) return;
+    return scrollProgress(foot, { cb: (p) => (lift = 1 - p), start: 1, end: 1 }).destroy;
+  });
 
   // Newsletter: /api/newsletter adds the address to Resend Contacts and sends a welcome email.
   let email = $state('');
@@ -50,13 +61,14 @@
   };
 </script>
 
-<footer class="grain glow-sunrise overflow-hidden bg-forest text-paper">
+<footer bind:this={foot} class="grain glow-sunrise relative -mt-16 overflow-hidden bg-forest pt-16 text-paper">
+  <div class="will-change-transform" style="translate: 0 {(-lift * 30).toFixed(2)}%">
   <div class="container relative z-10 pt-20 md:pt-28">
     <!-- tagline + newsletter -->
     <div class="grid grid-cols-12 gap-y-10 lg:gap-x-10 border-b border-paper/10 pb-16">
       <div class="col-span-12 lg:col-span-6">
         <h2 class="t-h2">
-          <span class="t-em text-sun">{$_('footer.tagline')}</span>
+          <span class="t-em text-sun">{$_('hero.tagline')}</span>
         </h2>
       </div>
       <div class="col-span-12 lg:col-span-5 lg:col-start-8">
@@ -168,13 +180,12 @@
     </div>
   </div>
 
-  <!-- giant wordmark -->
-  <div class="relative z-10 select-none overflow-hidden px-[2vw] pb-[2vw]" aria-hidden="true">
-    <p
-      class="t-display whitespace-nowrap text-center text-[13.5vw] text-paper/[0.06]"
-      style="line-height:1.1 !important"
-    >
-      Semences d'Avenir
+  <!-- closing line: logo + « Semons l'avenir » -->
+  <div class="relative z-10 flex select-none items-center justify-center gap-[2vw] overflow-hidden px-[3vw] pb-[3vw] pt-4" aria-hidden="true">
+    <img src="/assets/images/logo.png" alt="" class="spin-slow w-[11vw] max-w-[150px] shrink-0" />
+    <p class="t-display whitespace-nowrap text-[12vw] text-paper" style="line-height:1.05 !important">
+      {$_('footer.bigLinePre')}<span class="t-em text-sun">{$_('footer.bigLineEm')}</span>
     </p>
+  </div>
   </div>
 </footer>

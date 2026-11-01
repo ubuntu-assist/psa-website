@@ -2,7 +2,8 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { _ } from 'svelte-i18n';
-  import { NAV, TEL_1, TEL_1_HREF, EMAIL, waAgri } from './data.js';
+  import { cubicInOut } from 'svelte/easing';
+  import { NAV, TEL_1, TEL_2, TEL_1_HREF, TEL_2_HREF, EMAIL, waAgri, socials } from './data.js';
   import LangSwitch from './LangSwitch.svelte';
 
   let open = $state(false);
@@ -26,6 +27,16 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   });
+
+  /** @type {HTMLButtonElement | undefined} */
+  let menuBtn = $state();
+  // the menu grows as a circle centred on the menu button
+  const circle = (/** @type {Element} */ _node) => {
+    const r = menuBtn?.getBoundingClientRect();
+    const at = r ? `${r.left + r.width / 2}px ${r.top + r.height / 2}px` : '100% 0';
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return { duration: still ? 0 : 650, easing: cubicInOut, css: (/** @type {number} */ t) => `clip-path: circle(${t * 150}% at ${at})` };
+  };
 
   // lock page scroll while the full-screen menu is open
   $effect(() => {
@@ -98,6 +109,7 @@
         class="flex size-11 items-center justify-center rounded-full bg-forest text-xl text-paper xl:hidden"
         aria-label={$_('nav.menu')}
         aria-expanded={open}
+        bind:this={menuBtn}
         onclick={() => (open = !open)}
       >
         <i class="ph-bold {open ? 'ph-x' : 'ph-list'}"></i>
@@ -106,31 +118,55 @@
   </div>
 </header>
 
-<!-- full-screen mobile menu -->
+<!-- full-screen mobile menu (codrops menu animations): opens as a circle from the
+     menu button, links rise from behind a mask, contacts sit at the bottom -->
 {#if open}
-  <div class="fixed inset-0 z-40 overflow-y-auto bg-forest pt-28 text-paper xl:hidden">
-    <nav class="container flex min-h-full flex-col justify-between py-8" aria-label="Menu">
+  <div class="fixed inset-0 z-40 overflow-y-auto bg-forest pt-24 text-paper xl:hidden" transition:circle>
+    <nav class="container flex min-h-full flex-col justify-between gap-10 py-8" aria-label="Menu">
       <ul class="flex flex-col">
         {#each NAV as l, i}
-          <li class="rise border-b border-paper/10" style="animation-delay:{i * 50}ms">
+          <li class="overflow-hidden border-b border-paper/10">
             <a
               href={l.href}
               onclick={() => (open = false)}
               aria-current={isActive(l.href) ? 'page' : undefined}
-              class="flex items-baseline gap-4 py-4 {isActive(l.href) ? 'text-sun' : 'hover:text-sun'}"
+              class="menu-line flex items-baseline gap-4 py-3.5 {isActive(l.href) ? 'text-sun' : 'hover:text-sun'}"
+              style="animation-delay:{180 + i * 45}ms"
             >
-              <span class="text-xs font-bold text-paper/40">{String(i + 1).padStart(2, '0')}</span>
+              <span class="font-label text-xs text-paper/40">{String(i + 1).padStart(2, '0')}</span>
               <span class="font-display text-[34px] leading-none tracking-tight sm:text-5xl">{$_('nav.' + l.key)}</span>
+              {#if isActive(l.href)}<i class="ph-fill ph-plant ml-auto self-center text-xl"></i>{/if}
             </a>
           </li>
         {/each}
       </ul>
-      <div class="flex flex-wrap items-center justify-between gap-4 pt-10">
-        <LangSwitch />
-        <a href={waAgri} target="_blank" rel="noopener" class="btn-sun">
-          <i class="ph-fill ph-whatsapp-logo text-lg"></i>
-          {$_('nav.cta')}
-        </a>
+
+      <div class="menu-foot flex flex-col gap-6" style="animation-delay:{180 + NAV.length * 45}ms">
+        <div class="grid gap-4 text-sm sm:grid-cols-2">
+          <div>
+            <p class="font-label text-[11px] uppercase tracking-[0.14em] text-paper/45">{$_('footer.contactTitle')}</p>
+            <a href={TEL_1_HREF} class="block pt-2 font-display text-xl hover:text-sun">{TEL_1}</a>
+            <a href={TEL_2_HREF} class="block font-display text-xl hover:text-sun">{TEL_2}</a>
+          </div>
+          <div>
+            <p class="font-label text-[11px] uppercase tracking-[0.14em] text-paper/45">{$_('footer.followTitle')}</p>
+            <div class="flex flex-wrap gap-2 pt-3">
+              {#each socials as so}
+                <a href={so.href} target="_blank" rel="noopener" aria-label={$_('channels.' + so.key)}
+                  class="flex size-11 items-center justify-center rounded-full border border-paper/15 text-lg hover:border-sun hover:bg-sun hover:text-ink">
+                  <i class="ph {so.icon}"></i>
+                </a>
+              {/each}
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-paper/10 pt-6">
+          <LangSwitch />
+          <a href={waAgri} target="_blank" rel="noopener" class="btn-sun">
+            <i class="ph-fill ph-whatsapp-logo text-lg"></i>
+            {$_('nav.cta')}
+          </a>
+        </div>
       </div>
     </nav>
   </div>

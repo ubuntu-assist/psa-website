@@ -4,6 +4,7 @@
   import StageCta from '$lib/psa/StageCta.svelte';
   import TeamSection from '$lib/psa/TeamSection.svelte';
   import { reveal } from '$lib/psa/reveal.js';
+  import { clipReveal } from '$lib/psa/motion.js';
   import { certifsIcons, valeursIcons } from '$lib/psa/data.js';
 
   /** @param {string} k */
@@ -154,8 +155,8 @@
       </ul>
     </div>
 
-    <figure class="col-span-12 lg:col-span-7" use:reveal={{ delay: 120 }}>
-      <a href={CERT} target="_blank" rel="noopener" class="group block rounded-[32px] bg-cream p-4 md:p-8">
+    <figure class="col-span-12 lg:col-span-7">
+      <a href={CERT} target="_blank" rel="noopener" class="group block rounded-[32px] bg-cream p-4 md:p-8" use:clipReveal={{ shape: 'curtain', delay: 120 }}>
         <img
           src={CERT}
           alt={$_('aproposPage.certImageAlt')}

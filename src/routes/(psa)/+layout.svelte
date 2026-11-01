@@ -66,7 +66,9 @@
 
 <div class="psa min-h-screen">
   <Navbar />
-  <main>
+  <!-- the page ends on a rounded edge and slides up off the footer (sticky footer reveal);
+       overflow-clip (not hidden) keeps the sticky elements inside working -->
+  <main class="relative z-10 overflow-clip rounded-b-[36px] bg-paper shadow-[0_40px_80px_-30px_rgba(10,36,18,0.45)] md:rounded-b-[64px]">
     {@render children()}
   </main>
   <Footer />

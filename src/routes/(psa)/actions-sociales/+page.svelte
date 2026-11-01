@@ -3,7 +3,7 @@
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import { reveal } from '$lib/psa/reveal.js';
   import { DON, actionsIcons, actionsImages, wa } from '$lib/psa/data.js';
-  import { burst } from '$lib/psa/motion.js';
+  import { burst, clipReveal } from '$lib/psa/motion.js';
   import { toast } from '$lib/psa/toast.svelte.js';
 
   const items = $derived(
@@ -59,7 +59,7 @@
     <div class="grid gap-4 pt-14 md:grid-cols-3">
       {#each items as a, i}
         <article class="group flex flex-col overflow-hidden rounded-[28px] {tones[i]} p-2.5" use:reveal={{ delay: i * 100 }}>
-          <div class="relative aspect-[4/3] overflow-hidden rounded-[20px]">
+          <div class="relative aspect-[4/3] overflow-hidden rounded-[20px]" use:clipReveal={{ delay: 200 + i * 120 }}>
             <img src="/assets/images/{a.image}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
             <div class="absolute inset-0 bg-gradient-to-t from-forest/80 via-forest/10 to-transparent"></div>
             <span class="absolute left-3 top-3 flex size-10 items-center justify-center rounded-full bg-paper/90 text-lg text-forest backdrop-blur">

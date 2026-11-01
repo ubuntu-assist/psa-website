@@ -102,6 +102,14 @@ export default {
     error: 'Sending failed, please try again.'
   },
 
+  results: {
+    titlePre: 'Results ',
+    titleEm: 'in the field',
+    intro: 'The same plot, without and then with our products. Drag the slider to compare.',
+    before: 'Before',
+    after: 'After',
+    slider: 'Compare before and after'
+  },
   catalogue: {
     titlePre: 'The ',
     titleEm: 'catalogue',
@@ -511,6 +519,8 @@ export default {
 
   footer: {
     tagline: "Let's think and sow the future.",
+    bigLinePre: 'Sow the ',
+    bigLineEm: 'future',
     navTitle: 'Navigation',
     contactTitle: 'Contact',
     followTitle: 'Follow us',
