@@ -1,6 +1,7 @@
 <script>
   import { _ } from 'svelte-i18n';
   import { reveal } from './reveal.js';
+  import { magnetic } from './motion.js';
 </script>
 
 <section class="py-16 md:py-24">
@@ -14,7 +15,7 @@
           {$_('stage.cta.paraPre')}<b>{$_('stage.cta.paraEm1')}</b>{$_('stage.cta.paraMid')}<b>{$_('stage.cta.paraEm2')}</b>{$_('stage.cta.paraPost')}
         </p>
         <div class="flex flex-wrap gap-3 pt-10">
-          <a href="/stage" class="btn-primary">{$_('stage.cta.button')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></a>
+          <a href="/stage" class="btn-primary" use:magnetic>{$_('stage.cta.button')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></a>
           <a href="/contact" class="btn-ghost">{$_('stage.cta.buttonSecondary')}</a>
         </div>
       </div>

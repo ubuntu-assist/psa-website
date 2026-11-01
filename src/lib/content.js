@@ -86,5 +86,5 @@ export const getMediatheque = (locale) => localize(mediatheque, locale);
  * @typedef {{ name: string, category: string, sow: number[], nursery: number[], plant: number[],
  *   harvest: number[], tip: string }} Crop
  */
-/** @param {string | null | undefined} locale @returns {{ intro: string, crops: Crop[] }} */
+/** @param {string | null | undefined} locale @returns {{ intro: string, crops: Crop[], rainfall?: number[] }} */
 export const getCalendar = (locale) => localize(calendar, locale);

@@ -154,6 +154,14 @@ collections:
         i18n: true
         fields:
           - { name: intro, label: Introduction, widget: text, i18n: true }
+          - name: rainfall
+            label: Pluviométrie mensuelle (mm), de janvier à décembre
+            widget: list
+            field: { name: mm, label: mm, widget: number, value_type: int, min: 0 }
+            min: 12
+            max: 12
+            i18n: duplicate
+            hint: 'Moyennes indicatives pour Dschang — 12 valeurs, janvier en premier.'
           - name: crops
             label: Cultures
             label_singular: Culture

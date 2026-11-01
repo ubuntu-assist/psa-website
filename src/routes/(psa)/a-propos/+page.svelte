@@ -17,6 +17,8 @@
 
   const CERT = '/assets/images/psa/photos/certificat-activite-semenciere.jpg';
   import Seo from '$lib/psa/Seo.svelte';
+  import ScrollText from '$lib/psa/ScrollText.svelte';
+  import Topography from '$lib/psa/Topography.svelte';
 </script>
 
 <Seo title={$_('aproposPage.title')} description={$_('seo.apropos')} image="/og/a-propos.jpg" />
@@ -37,8 +39,12 @@
       <p class="t-display pt-4 text-[120px] text-moss md:text-[160px]">2014</p>
       <p class="pt-2 font-semibold text-ink/60">{$_('aproposPage.sinceLabel')}</p>
     </div>
-    <div class="col-span-12 lg:col-span-7 lg:col-start-6" use:reveal={{ delay: 100 }}>
-      <p class="font-display text-[26px] leading-[1.35] tracking-tight md:text-[32px]">{$_('aproposPage.whoPara')}</p>
+    <div class="col-span-12 lg:col-span-7 lg:col-start-6">
+      <ScrollText
+        text={$_('aproposPage.whoPara')}
+        highlights={arr('aproposPage.whoHighlights')}
+        class="font-display text-[26px] leading-[1.35] tracking-tight md:text-[32px]"
+      />
       <ul class="grid gap-x-8 sm:grid-cols-2 pt-10">
         {#each whoList as item}
           <li class="flex items-start gap-3 border-t border-ink/10 py-4">
@@ -52,12 +58,16 @@
 </section>
 
 <!-- Vision -->
-<section class="grain pat-seeds glow-sunrise overflow-hidden bg-forest text-paper">
+<section class="grain glow-sunrise relative overflow-hidden bg-forest text-paper">
+  <Topography class="absolute inset-0 h-full w-full" color="#FDC500" opacity={0.13} seed={3} peaks={2} rings={12} />
   <div class="container relative z-10 s-pad">
     <h2 class="t-h4 text-sun" use:reveal>{$_('aproposPage.visionTitle')} — 2030</h2>
-    <p class="t-display max-w-[1100px] pt-8 text-[34px] sm:text-[44px] lg:text-[60px]" style="line-height:1.08" use:reveal>
-      <span class="t-em text-sun">«</span>&nbsp;{vision[0]}&nbsp;<span class="t-em text-sun">»</span>
-    </p>
+    <ScrollText
+      text={'« ' + (vision[0] || '') + ' »'}
+      highlights={arr('aproposPage.visionHighlights')}
+      dark
+      class="t-display max-w-[1100px] pt-8 text-[34px] sm:text-[44px] lg:text-[60px] [line-height:1.08]"
+    />
     {#if vision[1]}
       <p class="t-lead max-w-[640px] pt-10 !text-paper/70" use:reveal>{vision[1]}</p>
     {/if}
@@ -70,7 +80,7 @@
     <div class="col-span-12 lg:col-span-5">
       <div class="lg:sticky lg:top-32" use:reveal>
         <h2 class="t-h4 text-moss">{$_('aproposPage.missionTitle')}</h2>
-        <p class="t-h3 pt-6">{$_('aproposPage.mission')}</p>
+        <ScrollText text={$_('aproposPage.mission')} highlights={arr('aproposPage.missionHighlights')} class="t-h3 pt-6" />
         <p class="pt-6 text-ink/60">{$_('aproposPage.missionIntro')}</p>
       </div>
     </div>

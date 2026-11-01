@@ -1,12 +1,15 @@
 <script>
   import { _, json } from 'svelte-i18n';
   import { reveal } from './reveal.js';
+  import Topography from './Topography.svelte';
 
   const items = $derived(/** @type {{value:string,label:string}[]} */ ($json('stats.items')) || []);
 </script>
 
 <!-- « Depuis 2014 » + chiffres-clés -->
-<section class="grain pat-seeds glow-sunrise overflow-hidden bg-forest text-paper">
+<section class="grain glow-sunrise relative overflow-hidden bg-forest text-paper">
+  <!-- contour lines of the West highlands (after codrops/GradientTopographyAnimation) -->
+  <Topography class="absolute inset-0 h-full w-full" color="#FDC500" opacity={0.16} seed={14} peaks={3} rings={10} />
   <div class="container relative z-10 s-pad">
     <div class="grid grid-cols-12 items-end gap-y-10 lg:gap-x-10">
       <div class="col-span-12 lg:col-span-5" use:reveal>

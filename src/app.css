@@ -870,3 +870,103 @@ input[type="number"] {
 .prose-psa hr {
   @apply my-10 border-ink/10;
 }
+
+/*============================================
+# Codrops-inspired effects (see src/lib/psa/motion.js)
+============================================*/
+/* GradientTopographyAnimation — contour layers drift almost imperceptibly */
+@keyframes psa-topo-drift {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(3deg) scale(1.04);
+  }
+}
+.topo-drift {
+  animation: psa-topo-drift 38s ease-in-out infinite;
+}
+
+/* MagneticButtons — the arrow chip counter-drifts for a sense of depth */
+.btn .btn-ico {
+  translate: var(--mx, 0) var(--my, 0);
+}
+
+/* KineticTypePageTransition — curtain + destination title between pages */
+.psa-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(24px, 5vw, 72px);
+  background: #0f2e1f;
+  color: #fbf8f2;
+  pointer-events: none;
+  clip-path: inset(100% 0 0 0);
+}
+.psa-curtain.is-in {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.45s cubic-bezier(0.7, 0, 0.3, 1);
+}
+.psa-curtain.is-out {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.55s cubic-bezier(0.7, 0, 0.3, 1) 0.05s;
+}
+.psa-curtain .psa-curtain-title {
+  transform: translateY(40%);
+  opacity: 0;
+}
+.psa-curtain.is-in .psa-curtain-title {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s,
+    opacity 0.4s ease 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topo-drift {
+    animation: none;
+  }
+  .psa-curtain {
+    display: none;
+  }
+}
+
+/* TextInputEffects ("Hoshi"/"Kaede" family) — floating label + growing underline.
+   Markup: <div class="fl"><input placeholder=" " id> <label for> <span class="fl-line"/></div> */
+.fl {
+  position: relative;
+}
+.fl > input,
+.fl > textarea {
+  @apply w-full rounded-2xl border border-ink/10 bg-paper px-4 pb-2.5 pt-6 outline-none transition-colors;
+}
+.fl > textarea {
+  @apply min-h-[140px] pt-7;
+}
+.fl > label {
+  @apply pointer-events-none absolute left-4 top-[1.05rem] origin-left font-medium text-ink/50 transition-all duration-300;
+}
+.fl > input:focus + label,
+.fl > input:not(:placeholder-shown) + label,
+.fl > textarea:focus + label,
+.fl > textarea:not(:placeholder-shown) + label {
+  @apply top-2 text-[11px] font-bold uppercase tracking-[0.12em] text-moss;
+}
+.fl > .fl-line {
+  @apply pointer-events-none absolute bottom-0 left-4 right-4 h-0.5 origin-left scale-x-0 rounded-full bg-moss transition-transform duration-500;
+}
+.fl > input:focus ~ .fl-line,
+.fl > textarea:focus ~ .fl-line {
+  @apply scale-x-100;
+}
+.fl.is-invalid > input,
+.fl.is-invalid > textarea {
+  @apply border-clay;
+}
+.fl.is-invalid > label {
+  @apply text-clay;
+}

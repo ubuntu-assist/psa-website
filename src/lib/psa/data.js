@@ -30,6 +30,13 @@ const WA = '237690810873';
 /** @param {string} msg */
 export const wa = (msg) => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
 
+// Site coordinates, decoded from the Google Maps plus codes of LINKS.graines / LINKS.plantes
+// (C3R7+5X7 and F327+845, Dschang).
+export const SITES = [
+  { key: 'graines', lat: 5.4404125, lng: 10.0649219, href: 'https://maps.app.goo.gl/iaiKH9rf7qhnxSok6' },
+  { key: 'plantes', lat: 5.4507625, lng: 10.0628594, href: 'https://maps.app.goo.gl/Q5s9BGjLQ8tZ6M287' }
+];
+
 // Official links (document « Évaluation de la première version du site », sept. 2026)
 export const LINKS = {
   email: 'mailto:' + EMAIL,

@@ -39,6 +39,10 @@ export default {
   },
 
   calendar: {
+    rainTitle: 'Average rainfall in Dschang',
+    rainUnit: 'mm',
+    rainNote: 'Indicative averages — actual rainfall varies from year to year.',
+    rainTotal: '≈ {total} mm per year',
     nav: 'Planting calendar',
     title: 'Planting calendar',
     subtitle: 'What to sow, plant and harvest each month in the West Cameroon highlands.',
@@ -76,6 +80,18 @@ export default {
     stage: "Hands-on internships and training in nursery work, market gardening, seed production and naturopathy in Dschang. Free mentoring: apply online.",
     calendrier: "Planting calendar for West Cameroon: what to sow, plant and harvest each month (maize, beans, tomato, cabbage, avocado…). Advice and orders on WhatsApp.",
     blog: "Nursery advice, fertilisation, choosing seeds and natural health: the journal of Pépinière Semences d'Avenir in Dschang, Cameroon."
+  },
+
+  sitesMap: {
+    title: 'Our two sites in Dschang',
+    graines: 'Seed site',
+    grainesSub: 'Ta Ankh shop — seeds, inputs, natural health',
+    plantes: 'Seedling site',
+    plantesSub: 'Seedling sales site — nursery',
+    directions: 'Directions',
+    north: 'N',
+    note: 'Schematic map: real site positions, decorative background.',
+    distance: '≈ {km} km between the two sites'
   },
 
   common: {
@@ -504,6 +520,9 @@ export default {
   },
 
   aproposPage: {
+    whoHighlights: ['quality seeds and seedlings', 'trains young people and growers'],
+    visionHighlights: ['a leading company', 'productive, sustainable orchards'],
+    missionHighlights: ['durably improve their performance'],
     title: 'About',
     subtitle: 'A company rooted in the realities of Central Africa.',
     whoKicker: 'Who we are',

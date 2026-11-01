@@ -4,6 +4,7 @@
   import { zod4 } from 'sveltekit-superforms/adapters';
   import { wa } from './data.js';
   import { internshipSchema as schema } from './schemas.js';
+  import { burst } from './motion.js';
   import PhoneInput from './PhoneInput.svelte';
   import FileDropzone from './FileDropzone.svelte';
 
@@ -49,6 +50,7 @@
         if (res.status === 413) return void (status = 'tooBig');
         if (!res.ok) throw new Error(String(res.status));
         status = 'sent';
+        burst(document.querySelector('#psa-stage-form [type=submit]'));
       } catch {
         status = 'error';
       }
@@ -176,6 +178,7 @@
   <!-- Step content (exact working-processed field styling: bg-n30 filled inputs) -->
   <div class="col-span-12 md:col-span-8 xl:col-span-6 xl:col-start-6">
     <form
+      id="psa-stage-form"
       class="rounded-[32px] bg-cream p-6 font-medium sm:p-10"
       method="POST"
       use:enhance

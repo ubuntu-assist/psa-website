@@ -13,6 +13,9 @@
   import StatsBand from '$lib/psa/StatsBand.svelte';
   import ScanSection from '$lib/psa/ScanSection.svelte';
   import { reveal } from '$lib/psa/reveal.js';
+  import { onMount } from 'svelte';
+  import { reducedMotion, magnetic } from '$lib/psa/motion.js';
+  import Topography from '$lib/psa/Topography.svelte';
   import {
     secteurs as secteursCfg,
     categories as catCfg,
@@ -30,6 +33,31 @@
   const certifs = $derived(arr('certifs').map((t, i) => ({ icon: certifsIcons[i], ...t })));
   const stats = $derived(/** @type {{value:string,label:string}[]} */ (arr('stats.items')));
   const posts = $derived(getPosts($locale));
+
+  // Hero image expansion (after codrops/ImageExpansionTypography): the rounded photo
+  // panel grows past the container margins to full bleed during the first ~450px of scroll.
+  /** @type {HTMLElement | undefined} */
+  let heroVisual = $state();
+  let heroP = $state(0);
+  let gutter = $state(0);
+  onMount(() => {
+    if (reducedMotion() || !heroVisual) return;
+    const mq = matchMedia('(min-width: 768px)');
+    let raf = 0;
+    const measure = () => {
+      const c = heroVisual?.parentElement?.getBoundingClientRect();
+      gutter = mq.matches && c ? Math.max(0, (innerWidth - c.width) / 2) : 0;
+    };
+    const tick = () => ((raf = 0), (heroP = mq.matches ? Math.min(1, scrollY / 450) : 0));
+    const onScroll = () => !raf && (raf = requestAnimationFrame(tick));
+    const onResize = () => (measure(), onScroll());
+    measure();
+    tick();
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onResize);
+    return () => (removeEventListener('scroll', onScroll), removeEventListener('resize', onResize));
+  });
+  const ease = (/** @type {number} */ t) => 1 - Math.pow(1 - t, 3);
 
   // bento layout for the 7 categories (4-col grid, 3 rows on desktop)
   const bento = [
@@ -69,8 +97,11 @@
 
     <!-- visual -->
     <div
+      bind:this={heroVisual}
       class="rise relative mt-10 h-[380px] overflow-hidden rounded-[32px] bg-forest sm:h-[460px] md:mt-14 md:h-[560px] md:rounded-[48px]"
-      style="animation-delay:180ms"
+      style="animation-delay:180ms; {heroP
+        ? `margin-inline:${(-gutter * ease(heroP)).toFixed(1)}px; border-radius:${(48 * (1 - ease(heroP))).toFixed(1)}px`
+        : ''}"
     >
       <!-- Photo : Richard Nyoni / Unsplash (Unsplash License) -->
       <img
@@ -124,10 +155,10 @@
         <span class="t-em">«&nbsp;{$_('hero.tagline')}&nbsp;»</span>
       </p>
       <div class="rise col-span-12 flex flex-wrap gap-3 lg:col-span-4 lg:justify-end" style="animation-delay:340ms">
-        <a href={waAgri} target="_blank" rel="noopener" class="btn-primary">
+        <a href={waAgri} target="_blank" rel="noopener" class="btn-primary" use:magnetic>
           <i class="ph-fill ph-whatsapp-logo text-lg"></i>{$_('hero.cta')}
         </a>
-        <a href="/produits" class="btn-ghost">
+        <a href="/produits" class="btn-ghost" use:magnetic>
           {$_('hero.discover')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span>
         </a>
       </div>

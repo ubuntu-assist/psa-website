@@ -40,6 +40,10 @@ export default {
   },
 
   calendar: {
+    rainTitle: 'Pluviométrie moyenne à Dschang',
+    rainUnit: 'mm',
+    rainNote: 'Moyennes indicatives — la pluviométrie réelle varie d’une année à l’autre.',
+    rainTotal: '≈ {total} mm par an',
     nav: 'Calendrier des semis',
     title: 'Calendrier des semis',
     subtitle: 'Que semer, planter et récolter chaque mois dans les hautes terres de l’Ouest.',
@@ -77,6 +81,18 @@ export default {
     stage: "Stages et formations pratiques en pépinière, maraîchage, production semencière et naturopathie à Dschang. Encadrement gratuit : candidatez en ligne.",
     calendrier: "Calendrier des semis de l'Ouest-Cameroun : que semer, planter et récolter chaque mois (maïs, haricot, tomate, chou, avocatier…). Conseils et commande sur WhatsApp.",
     blog: "Conseils de pépinière, fertilisation, choix des semences et santé naturelle : le journal de Pépinière Semences d'Avenir à Dschang."
+  },
+
+  sitesMap: {
+    title: 'Nos deux sites à Dschang',
+    graines: 'Site des graines',
+    grainesSub: 'Boutique Ta Ankh — semences, intrants, santé au naturel',
+    plantes: 'Site des plantes',
+    plantesSub: 'Site de vente des plants — pépinière',
+    directions: 'Itinéraire',
+    north: 'N',
+    note: 'Plan schématique : positions réelles des sites, fond décoratif.',
+    distance: '≈ {km} km entre les deux sites'
   },
 
   common: {
@@ -517,6 +533,9 @@ export default {
   },
 
   aproposPage: {
+    whoHighlights: ['plants et semences de qualité', 'forme les jeunes et les producteurs'],
+    visionHighlights: ['entreprise de référence', 'vergers performants et durables'],
+    missionHighlights: ['améliorer durablement leurs performances'],
     title: 'À propos',
     subtitle: "Une entreprise ancrée dans les réalités de l'Afrique centrale.",
     whoKicker: 'Qui sommes-nous ?',

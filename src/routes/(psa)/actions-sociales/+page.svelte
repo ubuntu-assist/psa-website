@@ -3,6 +3,7 @@
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import { reveal } from '$lib/psa/reveal.js';
   import { DON, actionsIcons, actionsImages, wa } from '$lib/psa/data.js';
+  import { burst } from '$lib/psa/motion.js';
 
   const items = $derived(
     /** @type {any[]} */ ($json('actionsPage.items') || []).map((t, i) => ({ icon: actionsIcons[i], image: actionsImages[i], ...t }))
@@ -10,11 +11,13 @@
   const tones = ['bg-sage', 'bg-sunsoft', 'bg-claysoft'];
 
   let copied = $state('');
-  /** @param {string} key @param {string} value */
-  const copy = async (key, value) => {
+  /** @param {string} key @param {string} value @param {Event} [e] */
+  const copy = async (key, value, e) => {
+    const target = /** @type {Element | null} */ (e?.currentTarget ?? null); // gone after the await
     try {
       await navigator.clipboard.writeText(value);
       copied = key;
+      burst(target, 10);
       setTimeout(() => (copied = copied === key ? '' : copied), 2000);
     } catch {
       // clipboard unavailable (insecure context / denied) — the value stays selectable
@@ -28,7 +31,7 @@
 {#snippet copyBtn(/** @type {string} */ key, /** @type {string} */ value, /** @type {boolean} */ dark = false)}
   <button
     type="button"
-    onclick={() => copy(key, value)}
+    onclick={(e) => copy(key, value, e)}
     class="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors duration-300 {copied === key
       ? 'bg-moss text-paper'
       : dark

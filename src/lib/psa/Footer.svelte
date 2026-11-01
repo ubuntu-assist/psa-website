@@ -1,6 +1,7 @@
 <script>
   import { _, json, locale } from 'svelte-i18n';
   import { newsletterSchema } from './schemas.js';
+  import { burst } from './motion.js';
   import { NIU, RC, TEL_1, TEL_2, TEL_1_HREF, TEL_2_HREF, EMAIL, LINKS, socials } from './data.js';
 
   const stats = $derived(/** @type {{value:string,label:string}[]} */ ($json('footer.stats')) || []);
@@ -39,6 +40,7 @@
       });
       if (!res.ok) throw new Error(String(res.status));
       status = 'sent';
+      burst(/** @type {HTMLFormElement} */ (e.target).querySelector('[type=submit]'));
       email = '';
     } catch {
       status = 'error';

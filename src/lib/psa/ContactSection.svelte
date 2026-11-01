@@ -5,6 +5,11 @@
   import { EMAIL, TEL_1, TEL_2, TEL_1_HREF, TEL_2_HREF, wa, LINKS } from './data.js';
   import { contactSchema as schema } from './schemas.js';
   import PhoneInput from './PhoneInput.svelte';
+  import SitesMap from './SitesMap.svelte';
+  import { burst, magnetic } from './motion.js';
+
+  /** @type {HTMLFormElement | undefined} */
+  let formEl = $state();
 
   // idle → sending → sent | error  (emails go out through /api/contact → Resend)
   let status = $state(/** @type {'idle' | 'sending' | 'sent' | 'error'} */ ('idle'));
@@ -26,6 +31,7 @@
         });
         if (!res.ok) throw new Error(String(res.status));
         status = 'sent';
+        burst(formEl?.querySelector('[type=submit]'));
         form.data = { ...form.data, message: '' };
       } catch {
         status = 'error';
@@ -77,16 +83,7 @@
           <p class="pt-2 text-sm text-ink/60">{$_('contact.emailText')}</p>
         </li>
       </ul>
-      <div class="mt-8 overflow-hidden rounded-[24px] border border-ink/10">
-        <iframe
-          title="Dschang"
-          src="https://www.google.com/maps?q=Dschang,%20Cameroun&output=embed"
-          class="h-[280px] w-full grayscale-[60%]"
-          style="border:0"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-        ></iframe>
-      </div>
+      <div class="mt-8"><SitesMap /></div>
     </div>
 
     <!-- formulaire -->
@@ -105,38 +102,28 @@
         </p>
       {/if}
 
-        <form class="grid grid-cols-12 gap-4 font-medium sm:gap-6" method="POST" use:enhance>
+        <form bind:this={formEl} class="grid grid-cols-12 gap-4 font-medium sm:gap-6" method="POST" use:enhance>
           <!-- honeypot: invisible to people, filled by bots -->
           <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
             <label>Website <input bind:value={honeypot} name="website" tabindex="-1" autocomplete="off" /></label>
           </div>
           <div class="col-span-12 lg:col-span-6">
-            <input
-              bind:value={$form.nom}
-              name="nom"
-              type="text"
-              placeholder={$_('contact.fNom')}
-              autocomplete="name"
-              class="w-full rounded-2xl border bg-paper px-4 py-3.5 outline-none transition-colors placeholder:text-ink/40 {$errors.nom
-                ? 'border-clay'
-                : 'border-ink/10 focus:border-moss'}"
-            />
+            <div class="fl" class:is-invalid={$errors.nom}>
+              <input bind:value={$form.nom} id="c-nom" name="nom" type="text" autocomplete="name" placeholder=" " aria-invalid={!!$errors.nom} />
+              <label for="c-nom">{$_('contact.fNom')}</label>
+              <span class="fl-line"></span>
+            </div>
             {#if $errors.nom}
               <p class="pt-1 text-sm text-clay">{$_($errors.nom[0])}</p>
             {/if}
           </div>
 
           <div class="col-span-12 lg:col-span-6">
-            <input
-              bind:value={$form.email}
-              name="email"
-              type="email"
-              placeholder={$_('contact.fEmail')}
-              autocomplete="email"
-              class="w-full rounded-2xl border bg-paper px-4 py-3.5 outline-none transition-colors placeholder:text-ink/40 {$errors.email
-                ? 'border-clay'
-                : 'border-ink/10 focus:border-moss'}"
-            />
+            <div class="fl" class:is-invalid={$errors.email}>
+              <input bind:value={$form.email} id="c-email" name="email" type="email" autocomplete="email" placeholder=" " aria-invalid={!!$errors.email} />
+              <label for="c-email">{$_('contact.fEmail')}</label>
+              <span class="fl-line"></span>
+            </div>
             {#if $errors.email}
               <p class="pt-1 text-sm text-clay">{$_($errors.email[0])}</p>
             {/if}
@@ -155,21 +142,18 @@
           </div>
 
           <div class="col-span-12">
-            <textarea
-              bind:value={$form.message}
-              name="message"
-              placeholder={$_('contact.fMessage')}
-              class="min-h-[120px] w-full rounded-2xl border bg-paper px-4 py-3.5 outline-none transition-colors placeholder:text-ink/40 {$errors.message
-                ? 'border-clay'
-                : 'border-ink/10 focus:border-moss'}"
-            ></textarea>
+            <div class="fl" class:is-invalid={$errors.message}>
+              <textarea bind:value={$form.message} id="c-message" name="message"  placeholder=" " aria-invalid={!!$errors.message}></textarea>
+              <label for="c-message">{$_('contact.fMessage')}</label>
+              <span class="fl-line"></span>
+            </div>
             {#if $errors.message}
               <p class="pt-1 text-sm text-clay">{$_($errors.message[0])}</p>
             {/if}
           </div>
 
           <div class="col-span-12 flex flex-wrap gap-3">
-            <button type="submit" disabled={$submitting || status === 'sending'} class="btn-primary disabled:opacity-60">
+            <button type="submit" disabled={$submitting || status === 'sending'} class="btn-primary disabled:opacity-60" use:magnetic>
               {status === 'sending' ? $_('contact.sending') : $_('contact.sendEmail')}<span class="btn-ico"><i class="ph-bold ph-paper-plane-tilt"></i></span>
             </button>
             <button type="button" onclick={whatsappSend} class="btn-ghost">

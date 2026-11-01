@@ -4,6 +4,8 @@
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import Seo from '$lib/psa/Seo.svelte';
   import { reveal } from '$lib/psa/reveal.js';
+  import RainfallChart from '$lib/psa/RainfallChart.svelte';
+  import { magnetic } from '$lib/psa/motion.js';
   import { wa } from '$lib/psa/data.js';
   import { getCalendar } from '$lib/content.js';
   import {
@@ -153,6 +155,12 @@
       <p class="t-lead max-w-[760px] pt-5">{cal.intro}</p>
     </div>
 
+    {#if cal.rainfall?.length === 12}
+      <div class="pt-10" use:reveal>
+        <RainfallChart data={cal.rainfall} bind:month />
+      </div>
+    {/if}
+
     <!-- legend -->
     <ul class="flex flex-wrap gap-x-5 gap-y-2 pt-8 text-sm font-semibold">
       {#each PHASES as p}
@@ -237,7 +245,7 @@
         <h3 class="t-h3">{$_('calendar.adviceTitle')}</h3>
         <p class="pt-2 text-paper/75">{$_('calendar.adviceText')}</p>
       </div>
-      <a href="/contact" class="btn-sun relative z-10">{$_('common.contactUs')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></a>
+      <a href="/contact" class="btn-sun relative z-10" use:magnetic>{$_('common.contactUs')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></a>
     </div>
   </div>
 </section>
