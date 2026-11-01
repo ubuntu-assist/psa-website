@@ -5,6 +5,7 @@
   import { wa } from './data.js';
   import { internshipSchema as schema } from './schemas.js';
   import { burst } from './motion.js';
+  import { toast } from './toast.svelte.js';
   import PhoneInput from './PhoneInput.svelte';
   import FileDropzone from './FileDropzone.svelte';
 
@@ -50,6 +51,7 @@
         if (res.status === 413) return void (status = 'tooBig');
         if (!res.ok) throw new Error(String(res.status));
         status = 'sent';
+        toast($_('toast.applied'));
         burst(document.querySelector('#psa-stage-form [type=submit]'));
       } catch {
         status = 'error';

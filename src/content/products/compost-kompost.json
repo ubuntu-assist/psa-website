@@ -1,0 +1,26 @@
+{
+  "fr": {
+    "name": "Compost naturel KOMPOST — 20 kg",
+    "description": "Compost naturel à mélanger à la terre : il enrichit et nourrit votre sol. Sac de 20 kg.",
+    "unit": "le sac de 20 kg",
+    "category": "fertilisants",
+    "images": [
+      "/assets/images/psa/products/compost-kompost-20kg.jpg"
+    ],
+    "price": "",
+    "months": [],
+    "inStock": true
+  },
+  "en": {
+    "name": "KOMPOST natural compost — 20 kg",
+    "description": "Natural compost to mix into the soil: it enriches and feeds your soil. 20 kg bag.",
+    "unit": "per 20 kg bag",
+    "category": "fertilisants",
+    "images": [
+      "/assets/images/psa/products/compost-kompost-20kg.jpg"
+    ],
+    "price": "",
+    "months": [],
+    "inStock": true
+  }
+}

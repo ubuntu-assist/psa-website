@@ -3,6 +3,7 @@
   import Footer from '$lib/psa/Footer.svelte';
   import ScrollTop from '$lib/psa/ScrollTop.svelte';
   import PageTransition from '$lib/psa/PageTransition.svelte';
+  import Toasts from '$lib/psa/Toasts.svelte';
   import { SITE_URL, BUSINESS, TEL_1, TEL_2, EMAIL, LINKS } from '$lib/psa/data.js';
 
   let { children } = $props();
@@ -71,4 +72,5 @@
   <Footer />
   <ScrollTop />
   <PageTransition />
+  <Toasts />
 </div>

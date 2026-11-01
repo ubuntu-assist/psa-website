@@ -1,0 +1,40 @@
+{
+  "fr": {
+    "milestones": [
+      {
+        "year": "2014",
+        "title": "Création de la pépinière",
+        "text": "Pépinière Semences d'Avenir s'installe au Carrefour des semences à Dschang, au service des producteurs de l'Ouest-Cameroun."
+      },
+      {
+        "year": "2023",
+        "title": "Certificat d'activité semencière",
+        "text": "En juin 2023, le MINADER délivre à PSA son certificat d'exercice de l'activité semencière."
+      },
+      {
+        "year": "2026",
+        "title": "Un nouveau site et un calendrier des semis",
+        "text": "Lancement du nouveau site : catalogue, calendrier des semis de l'Ouest et candidatures de stage en ligne."
+      }
+    ]
+  },
+  "en": {
+    "milestones": [
+      {
+        "year": "2014",
+        "title": "The nursery is founded",
+        "text": "Pépinière Semences d'Avenir opens at the Carrefour des semences in Dschang, serving growers across West Cameroon."
+      },
+      {
+        "year": "2023",
+        "title": "Seed-activity certificate",
+        "text": "In June 2023, MINADER grants PSA its seed-activity operating certificate."
+      },
+      {
+        "year": "2026",
+        "title": "A new website and planting calendar",
+        "text": "Launch of the new website: catalogue, West Cameroon planting calendar and online internship applications."
+      }
+    ]
+  }
+}

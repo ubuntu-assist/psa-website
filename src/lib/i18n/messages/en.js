@@ -94,6 +94,45 @@ export default {
     distance: '≈ {km} km between the two sites'
   },
 
+  toast: {
+    copied: 'Copied to clipboard',
+    sent: 'Message sent — thank you!',
+    applied: 'Application sent — good luck!',
+    subscribed: 'Subscription confirmed',
+    error: 'Sending failed, please try again.'
+  },
+
+  catalogue: {
+    titlePre: 'The ',
+    titleEm: 'catalogue',
+    intro: 'A selection of our products. The full catalogue and current prices are in our WhatsApp shop.',
+    all: 'All',
+    inSeason: 'In season this month',
+    onRequest: 'Price on request',
+    outOfStock: 'Coming soon',
+    order: 'Order',
+    orderMsg: 'Hello, I would like to order: {name}. Is it available?',
+    empty: 'No product in this selection yet.',
+    fullCatalogue: 'See the full WhatsApp catalogue',
+    photo: 'Photo {n} of {total}'
+  },
+
+  quickQuote: {
+    title: 'Quick quote',
+    intro: 'Complete the sentence and we will answer on WhatsApp.',
+    iAm: 'I am',
+    roles: ['a grower', 'a grower', 'a cooperative', 'an NGO or project', 'an individual', 'a company'],
+    in: 'in',
+    placePh: 'your town',
+    lookingFor: 'and I am looking for',
+    needPh: 'tomato seedlings, compost…',
+    for: 'for',
+    whenOptions: ['as soon as possible', 'this month', 'next month', 'the next rainy season', 'the off-season'],
+    send: 'Send on WhatsApp',
+    needRequired: 'Tell us what you are looking for.',
+    msgIntro: 'Hello, quote request from the website:'
+  },
+
   common: {
     seeAll: 'See all',
     allArticles: 'All articles',
@@ -520,6 +559,8 @@ export default {
   },
 
   aproposPage: {
+    historyTitlePre: 'Our ',
+    historyTitleEm: 'story',
     whoHighlights: ['quality seeds and seedlings', 'trains young people and growers'],
     visionHighlights: ['a leading company', 'productive, sustainable orchards'],
     missionHighlights: ['durably improve their performance'],

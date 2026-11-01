@@ -7,6 +7,11 @@ import team from '../content/team.json';
 import partners from '../content/partners.json';
 import mediatheque from '../content/mediatheque.json';
 import calendar from '../content/calendar.json';
+import history from '../content/history.json';
+
+const productFiles = /** @type {Record<string, any>} */ (
+  import.meta.glob('../content/products/*.json', { eager: true, import: 'default' })
+);
 
 const blogFiles = /** @type {Record<string, any>} */ (
   import.meta.glob('../content/blog/*.json', { eager: true, import: 'default' })
@@ -70,7 +75,7 @@ export const formatDate = (iso, locale) =>
 
 /* ── team / partners / médiathèque / calendar ── */
 
-/** @param {string | null | undefined} locale @returns {{ groupPhoto: string, members: {name:string, role:string, photo:string}[] }} */
+/** @param {string | null | undefined} locale @returns {{ groupPhoto: string, members: {name:string, role:string, photo:string, bio?:string}[] }} */
 export const getTeam = (locale) => localize(team, locale);
 
 /** @returns {{ institutional: {name:string, logo:string, url?:string}[], technical: {name:string, logo:string, url?:string}[] }} */
@@ -88,3 +93,17 @@ export const getMediatheque = (locale) => localize(mediatheque, locale);
  */
 /** @param {string | null | undefined} locale @returns {{ intro: string, crops: Crop[], rainfall?: number[] }} */
 export const getCalendar = (locale) => localize(calendar, locale);
+
+/** @param {string | null | undefined} locale @returns {{ milestones: {year:string, title:string, text:string, image?:string}[] }} */
+export const getHistory = (locale) => localize(history, locale);
+
+/**
+ * @typedef {{ slug: string, name: string, category: string, description: string, unit?: string,
+ *   images: string[], price?: string, months?: number[], inStock?: boolean }} Product
+ */
+/** catalogue products, by category order then name. @param {string | null | undefined} locale @returns {Product[]} */
+export function getProducts(locale) {
+  return Object.entries(productFiles)
+    .map(([path, file]) => ({ slug: path.split('/').pop()?.replace(/\.json$/, '') || '', ...localize(file, locale) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}

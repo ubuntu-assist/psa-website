@@ -1,0 +1,22 @@
+{
+  "fr": {
+    "name": "Tisanes de plantes médicinales",
+    "description": "Infusions artisanales de plantes médicinales récoltées avec soin.",
+    "unit": "",
+    "category": "tisanes-miel",
+    "images": [],
+    "price": "",
+    "months": [],
+    "inStock": true
+  },
+  "en": {
+    "name": "Medicinal herbal teas",
+    "description": "Artisanal infusions of carefully harvested medicinal plants.",
+    "unit": "",
+    "category": "tisanes-miel",
+    "images": [],
+    "price": "",
+    "months": [],
+    "inStock": true
+  }
+}

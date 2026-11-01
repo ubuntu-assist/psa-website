@@ -970,3 +970,47 @@ input[type="number"] {
 .fl.is-invalid > label {
   @apply text-clay;
 }
+
+/* LineHoverStyles / MenuHoverEffects — a hand-drawn underline grows under nav & footer links */
+.nav-link:not([aria-current='page']) .nav-link-text {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nav-link:not([aria-current='page']):hover .nav-link-text,
+.nav-link:not([aria-current='page']):focus-visible .nav-link-text {
+  background-size: 100% 1.5px;
+}
+/* DotNavigationStyles — the active dot fills like a progress bar while the slider autoplays */
+@keyframes psa-dot-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.dot-fill {
+  transform-origin: left;
+  animation: psa-dot-fill var(--dur, 6.5s) linear forwards;
+}
+.dot-fill.is-paused {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-fill { animation: none; transform: none; }
+}
+
+/* StickySections — product chapters stack like catalogue cards (desktop; per-card sticky
+   offset --top measured in produits/+page.svelte so tall cards pin by their bottom) */
+@media (min-width: 992px) {
+  [data-stack] .stack-card {
+    position: sticky;
+    top: var(--top, calc(140px + var(--i, 0) * 12px));
+  }
+  [data-stack] .stack-card > .stack-inner {
+    transform: scale(calc(1 - var(--cover, 0) * 0.06));
+    filter: brightness(calc(1 - var(--cover, 0) * 0.12));
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-card > .stack-inner { transform: none; filter: none; }
+}

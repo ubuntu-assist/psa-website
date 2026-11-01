@@ -95,6 +95,45 @@ export default {
     distance: '≈ {km} km entre les deux sites'
   },
 
+  toast: {
+    copied: 'Copié dans le presse-papiers',
+    sent: 'Message envoyé — merci !',
+    applied: 'Candidature envoyée — bonne chance !',
+    subscribed: 'Inscription confirmée',
+    error: 'Échec de l’envoi, réessayez.'
+  },
+
+  catalogue: {
+    titlePre: 'Le ',
+    titleEm: 'catalogue',
+    intro: 'Quelques-uns de nos produits. Le catalogue complet et les prix à jour sont dans notre boutique WhatsApp.',
+    all: 'Tout',
+    inSeason: 'De saison ce mois-ci',
+    onRequest: 'Prix sur demande',
+    outOfStock: 'Bientôt disponible',
+    order: 'Commander',
+    orderMsg: 'Bonjour, je souhaite commander : {name}. Est-il disponible ?',
+    empty: 'Aucun produit dans cette sélection pour le moment.',
+    fullCatalogue: 'Voir tout le catalogue WhatsApp',
+    photo: 'Photo {n} sur {total}'
+  },
+
+  quickQuote: {
+    title: 'Devis express',
+    intro: 'Complétez la phrase, nous vous répondons sur WhatsApp.',
+    iAm: 'Je suis',
+    roles: ['un producteur', 'une productrice', 'une coopérative', 'une ONG ou un projet', 'un particulier', 'une entreprise'],
+    in: 'à',
+    placePh: 'votre ville',
+    lookingFor: 'et je cherche',
+    needPh: 'des plants de tomate, du compost…',
+    for: 'pour',
+    whenOptions: ['dès que possible', 'ce mois-ci', 'le mois prochain', 'la prochaine saison des pluies', 'la contre-saison'],
+    send: 'Envoyer sur WhatsApp',
+    needRequired: 'Dites-nous ce que vous cherchez.',
+    msgIntro: 'Bonjour, demande de devis depuis le site :'
+  },
+
   common: {
     seeAll: 'Tout voir',
     allArticles: 'Tous les articles',
@@ -533,6 +572,8 @@ export default {
   },
 
   aproposPage: {
+    historyTitlePre: 'Notre ',
+    historyTitleEm: 'histoire',
     whoHighlights: ['plants et semences de qualité', 'forme les jeunes et les producteurs'],
     visionHighlights: ['entreprise de référence', 'vergers performants et durables'],
     missionHighlights: ['améliorer durablement leurs performances'],

@@ -30,6 +30,15 @@
   let category = $state('all');
   let open = $state(/** @type {string | null} */ (null));
 
+  // Grid tooltip, after codrops/TooltipStylesInspiration (MIT): follows hover / keyboard focus
+  let tip = $state(/** @type {{ x: number, y: number, crop: import('$lib/content.js').Crop, m: number } | null} */ (null));
+  /** @param {Event} e @param {import('$lib/content.js').Crop} crop @param {number} m */
+  const showTip = (e, crop, m) => {
+    if (!phasesIn(crop, m).length) return (tip = null);
+    const r = /** @type {HTMLElement} */ (e.currentTarget).getBoundingClientRect();
+    tip = { x: r.left + r.width / 2, y: r.top, crop, m };
+  };
+
   const cal = $derived(getCalendar($locale));
   const crops = $derived(category === 'all' ? cal.crops : cal.crops.filter((c) => c.category === category));
   const now = $derived(cropsForMonth(crops, month));
@@ -56,6 +65,7 @@
   title={$_('calendar.title')}
   subtitle={$_('calendar.subtitle')}
   image="/assets/images/psa/stock/catalogue-agri.jpg"
+  rain={SEASON_OF[today] !== 'dry'}
 />
 
 <!-- month + category pickers (sticky) -->
@@ -213,7 +223,15 @@
               </th>
               {#each MONTHS as m}
                 {@const ph = phasesIn(c, m)}
-                <td class="px-0.5 py-2 {month === m ? 'bg-sun/10' : ''}" title="{monthName(m, $locale)} — {ph.map((p) => $_('calendar.phases.' + p)).join(', ')}">
+                <td
+                  class="px-0.5 py-2 {month === m ? 'bg-sun/10' : ''}"
+                  tabindex={ph.length ? 0 : -1}
+                  aria-label="{c.name}, {monthName(m, $locale)} : {ph.map((p) => $_('calendar.phases.' + p)).join(', ') || '—'}"
+                  onmouseenter={(e) => showTip(e, c, m)}
+                  onfocus={(e) => showTip(e, c, m)}
+                  onmouseleave={() => (tip = null)}
+                  onblur={() => (tip = null)}
+                >
                   <div class="flex h-7 flex-col justify-center gap-0.5">
                     {#each ph as p}
                       <span class="block flex-1 rounded-[4px] {PHASE_STYLE[p]}"></span>
@@ -249,3 +267,23 @@
     </div>
   </div>
 </section>
+
+{#if tip}
+  {@const t = tip}
+  <div
+    role="tooltip"
+    class="pointer-events-none fixed z-[120] w-[260px] -translate-x-1/2 -translate-y-full rounded-2xl bg-forest p-4 text-paper shadow-[0_20px_40px_-20px_rgba(10,36,18,.7)]"
+    style="left:{Math.min(Math.max(t.x, 140), (typeof innerWidth === 'number' ? innerWidth : 1200) - 140)}px; top:{t.y - 10}px"
+  >
+    <p class="font-display text-lg leading-tight">{t.crop.name} · <span class="text-sun">{monthName(t.m, $locale)}</span></p>
+    <ul class="flex flex-wrap gap-1.5 pt-2">
+      {#each phasesIn(t.crop, t.m) as p}
+        <li class="flex items-center gap-1.5 rounded-full bg-paper/10 px-2 py-0.5 text-xs font-semibold">
+          <span class="size-2 rounded-full {PHASE_STYLE[p]}"></span>{$_('calendar.phases.' + p)}
+        </li>
+      {/each}
+    </ul>
+    <p class="pt-2 text-xs leading-relaxed text-paper/75">{t.crop.tip}</p>
+    <span class="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-forest"></span>
+  </div>
+{/if}

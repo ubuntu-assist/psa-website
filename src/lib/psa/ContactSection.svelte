@@ -7,6 +7,7 @@
   import PhoneInput from './PhoneInput.svelte';
   import SitesMap from './SitesMap.svelte';
   import { burst, magnetic } from './motion.js';
+  import { toast } from './toast.svelte.js';
 
   /** @type {HTMLFormElement | undefined} */
   let formEl = $state();
@@ -31,10 +32,12 @@
         });
         if (!res.ok) throw new Error(String(res.status));
         status = 'sent';
+        toast($_('toast.sent'));
         burst(formEl?.querySelector('[type=submit]'));
         form.data = { ...form.data, message: '' };
       } catch {
         status = 'error';
+        toast($_('toast.error'), 'error');
       }
     }
   });

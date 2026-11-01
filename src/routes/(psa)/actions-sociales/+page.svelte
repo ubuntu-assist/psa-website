@@ -4,6 +4,7 @@
   import { reveal } from '$lib/psa/reveal.js';
   import { DON, actionsIcons, actionsImages, wa } from '$lib/psa/data.js';
   import { burst } from '$lib/psa/motion.js';
+  import { toast } from '$lib/psa/toast.svelte.js';
 
   const items = $derived(
     /** @type {any[]} */ ($json('actionsPage.items') || []).map((t, i) => ({ icon: actionsIcons[i], image: actionsImages[i], ...t }))
@@ -17,6 +18,7 @@
     try {
       await navigator.clipboard.writeText(value);
       copied = key;
+      toast($_('toast.copied') + ' : ' + value);
       burst(target, 10);
       setTimeout(() => (copied = copied === key ? '' : copied), 2000);
     } catch {

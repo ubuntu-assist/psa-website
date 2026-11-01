@@ -3,6 +3,7 @@
   import { _, locale } from 'svelte-i18n';
   import { getTeam } from '$lib/content.js';
   import { reveal } from './reveal.js';
+  import { slide } from 'svelte/transition';
 
   // Layout after the « team-arch » block (ui-layouts.com): every portrait is cut into
   // its own shape (notch, cut corner, brush blob, arch…), a name tag overlaps its
@@ -22,6 +23,22 @@
         .join('')
     }))
   );
+
+  // Expanding profile, after codrops/ThumbnailGridExpandingPreview (MIT): members with a
+  // bio (CMS field « Biographie ») are clickable; the bio opens in a panel inserted right
+  // after the last card of the clicked card's row.
+  let openI = $state(-1);
+  let rowEnd = $state(-1);
+  /** @type {HTMLUListElement | undefined} */
+  let list = $state();
+  /** @param {number} i */
+  const toggle = (i) => {
+    if (openI === i) return void (openI = -1);
+    const items = /** @type {HTMLElement[]} */ ([...(list?.querySelectorAll(':scope > li[data-member]') || [])]);
+    const top = items[i]?.offsetTop;
+    rowEnd = items.reduce((end, el, k) => (el.offsetTop === top ? k : end), i);
+    openI = i;
+  };
 
   // the wave draws itself once it scrolls into view
   /** @type {SVGSVGElement | undefined} */
@@ -121,13 +138,21 @@
       <p class="t-lead mx-auto max-w-[560px] pt-5">{$_('team.para')}</p>
     </div>
 
-    <ul class="relative z-10 flex flex-wrap justify-center gap-x-4 gap-y-10 pt-14 md:gap-x-5 md:pt-16">
+    <ul bind:this={list} class="relative z-10 flex flex-wrap justify-center gap-x-4 gap-y-10 pt-14 md:gap-x-5 md:pt-16">
       {#each members as m, i}
         <li
+          data-member
           class="group w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(33.333%-14px)] lg:w-[250px]"
           use:reveal={{ delay: (i % 4) * 80 }}
         >
-          <figure class="relative">
+          <svelte:element
+            this={m.bio ? 'button' : 'figure'}
+            type={m.bio ? 'button' : undefined}
+            role={m.bio ? 'button' : undefined}
+            onclick={m.bio ? () => toggle(i) : undefined}
+            aria-expanded={m.bio ? openI === i : undefined}
+            class="relative block w-full text-left {m.bio ? 'cursor-pointer' : ''}"
+          >
             <div class="aspect-[4/5] w-full" style="clip-path:url(#psa-team-clip-{m.clip})">
               {#if m.photo}
                 <img
@@ -149,9 +174,27 @@
               <p class="pt-1 font-label text-[11px] uppercase leading-snug tracking-[0.1em] text-ink/55">
                 {m.role}
               </p>
+              {#if m.bio}
+                <span class="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-sage text-xs text-forest transition-transform {openI === i ? 'rotate-45' : ''}">
+                  <i class="ph-bold ph-plus"></i>
+                </span>
+              {/if}
             </figcaption>
-          </figure>
+          </svelte:element>
         </li>
+        {#if openI >= 0 && i === rowEnd}
+          {@const o = members[openI]}
+          <li class="w-full" transition:slide={{ duration: 450 }}>
+            <div class="mx-auto grid max-w-[920px] items-center gap-6 rounded-[28px] bg-forest p-6 text-paper sm:grid-cols-[160px_1fr] md:p-8">
+              {#if o.photo}<img src={o.photo} alt="" class="aspect-[4/5] w-full max-w-[160px] rounded-2xl object-cover object-top" />{/if}
+              <div>
+                <p class="font-display text-2xl">{o.name}</p>
+                <p class="pt-1 font-label text-xs uppercase tracking-[0.12em] text-sun">{o.role}</p>
+                <p class="pt-4 leading-relaxed text-paper/80">{o.bio}</p>
+              </div>
+            </div>
+          </li>
+        {/if}
       {/each}
     </ul>
 

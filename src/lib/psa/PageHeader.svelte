@@ -2,9 +2,10 @@
   import { page } from '$app/stores';
   import { _ } from 'svelte-i18n';
   import { NAV } from './data.js';
+  import Rain from './Rain.svelte';
 
-  /** @type {{ title: string, subtitle?: string, kicker?: string, image?: string, imageAlt?: string, crumbs?: {label:string, href?:string}[] }} */
-  let { title, subtitle = '', kicker = '', image = '', imageAlt = '', crumbs = [] } = $props();
+  /** @type {{ title: string, subtitle?: string, kicker?: string, image?: string, imageAlt?: string, crumbs?: {label:string, href?:string}[], rain?: boolean }} */
+  let { title, subtitle = '', kicker = '', image = '', imageAlt = '', crumbs = [], rain = false } = $props();
 
   const trail = $derived(crumbs.length ? crumbs : [{ label: title }]);
 
@@ -76,8 +77,9 @@
         {#if image}
           <div class="rise relative mx-auto max-w-[300px] sm:max-w-[380px] lg:mr-0 lg:max-w-[460px]" style="animation-delay:200ms">
             <!-- arch-cropped photo -->
-            <div class="aspect-[4/5] overflow-hidden rounded-b-[36px] rounded-t-[999px] bg-sage shadow-[0_40px_80px_-40px_rgba(10,36,18,0.45)]">
+            <div class="relative aspect-[4/5] overflow-hidden rounded-b-[36px] rounded-t-[999px] bg-sage shadow-[0_40px_80px_-40px_rgba(10,36,18,0.45)]">
               <img src={image} alt={imageAlt} class="h-full w-full object-cover" />
+              {#if rain}<Rain />{/if}
             </div>
 
             <!-- rotating text badge -->

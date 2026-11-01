@@ -17,10 +17,14 @@
   const go = (/** @type {number} */ d) => (i = (i + d + items.length) % items.length);
   const t = $derived(items[i]);
 
-  onMount(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => !paused && items.length && go(1), 6500);
-    return () => clearInterval(id);
+  // autoplay: restarts with each slide (manual or automatic) so the progress dot stays in sync
+  let still = $state(true);
+  onMount(() => (still = matchMedia('(prefers-reduced-motion: reduce)').matches));
+  $effect(() => {
+    void i;
+    if (still || paused || !items.length) return;
+    const t = setTimeout(() => go(1), 6500);
+    return () => clearTimeout(t);
   });
 </script>
 
@@ -76,11 +80,11 @@
             aria-current={k === i}
             onclick={() => (i = k)}
           >
-            <span
-              class="block h-1 w-full rounded-full transition-colors duration-500 {k === i
-                ? 'bg-forest'
-                : 'bg-ink/10 group-hover/dot:bg-ink/30'}"
-            ></span>
+            <span class="relative block h-1 w-full overflow-hidden rounded-full {k < i ? 'bg-forest' : 'bg-ink/10 group-hover/dot:bg-ink/30'}">
+              {#if k === i}
+                {#key i}<span class="dot-fill absolute inset-0 rounded-full bg-forest {paused ? 'is-paused' : ''}"></span>{/key}
+              {/if}
+            </span>
           </button>
         {/each}
       </div>

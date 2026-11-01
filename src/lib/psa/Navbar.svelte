@@ -7,6 +7,8 @@
 
   let open = $state(false);
   let scrolled = $state(false);
+  // logo turns like a sun crossing the sky as the page scrolls (codrops/ContextAwareLogoAnimationScroll)
+  let spin = $state(0);
 
   /** @param {string} href */
   const isActive = (href) => {
@@ -15,7 +17,11 @@
   };
 
   onMount(() => {
-    const onScroll = () => (scrolled = window.scrollY > 40);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const onScroll = () => {
+      scrolled = window.scrollY > 40;
+      if (!still) spin = (window.scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) * 180;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -61,7 +67,8 @@
       <img
         src="/assets/images/logo.png"
         alt=""
-        class="h-12 w-auto transition-transform duration-700 group-hover:rotate-[20deg] xxl:h-14"
+        class="h-12 w-auto transition-transform duration-700 ease-out xxl:h-14"
+        style="transform: rotate({spin}deg)"
       />
     </a>
 
@@ -70,13 +77,13 @@
         <a
           href={l.href}
           aria-current={isActive(l.href) ? 'page' : undefined}
-          class="relative whitespace-nowrap rounded-full px-2.5 py-2 text-[13.5px] font-semibold transition-colors duration-300 {isActive(
+          class="nav-link relative whitespace-nowrap rounded-full px-2.5 py-2 text-[13.5px] font-semibold transition-colors duration-300 {isActive(
             l.href
           )
             ? 'bg-sage text-forest'
             : 'text-ink/70 hover:text-ink'}"
         >
-          {$_('nav.' + l.key)}
+          <span class="nav-link-text">{$_('nav.' + l.key)}</span>
         </a>
       {/each}
     </nav>

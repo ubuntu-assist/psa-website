@@ -3,6 +3,7 @@
   import { _, json } from 'svelte-i18n';
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import ScanSection from '$lib/psa/ScanSection.svelte';
+  import Catalogue from '$lib/psa/Catalogue.svelte';
   import { reveal } from '$lib/psa/reveal.js';
   import { categories as catCfg, waAgri } from '$lib/psa/data.js';
 
@@ -13,6 +14,47 @@
   const ctaHref = { order: waAgri, stage: '/stage', contact: '/contact' };
   /** @type {Record<string, string>} */
   const ctaLabel = { order: 'ctaOrder', stage: 'ctaStage', contact: 'ctaContact' };
+
+  // how much each chapter card is covered by the next one (drives scale/dim)
+  /** @type {HTMLElement | undefined} */
+  let stack = $state();
+  onMount(() => {
+    if (!stack || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = stack;
+    const mq = matchMedia('(min-width: 992px)');
+    const cards = /** @type {HTMLElement[]} */ ([...el.querySelectorAll('.stack-card')]);
+    let fits = false;
+    // cards stick below the sticky bars (140px); a card taller than the space left sticks
+    // higher (negative top), i.e. once its bottom reaches the viewport bottom
+    const measure = () => {
+      fits = mq.matches;
+      fits ? el.setAttribute('data-stack', '') : el.removeAttribute('data-stack');
+      cards.forEach((c, k) => {
+        const h = /** @type {HTMLElement} */ (c.firstElementChild).offsetHeight;
+        c.style.setProperty('--top', `${Math.min(140 + k * 12, innerHeight - h - 24)}px`);
+      });
+    };
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      cards.forEach((card, k) => {
+        const nxt = cards[k + 1];
+        if (!fits || !nxt) return card.style.setProperty('--cover', '0');
+        const a = card.getBoundingClientRect();
+        const b = nxt.getBoundingClientRect();
+        // 0 when the next card starts to overlap, 1 when it has fully slid over
+        const v = Math.min(1, Math.max(0, (a.bottom - b.top) / Math.max(1, a.height)));
+        card.style.setProperty('--cover', v.toFixed(3));
+      });
+    };
+    const on = () => !raf && (raf = requestAnimationFrame(tick));
+    const onResize = () => (measure(), on());
+    addEventListener('scroll', on, { passive: true });
+    addEventListener('resize', onResize);
+    measure();
+    tick();
+    return () => (removeEventListener('scroll', on), removeEventListener('resize', onResize));
+  });
 
   // scroll-spy for the sticky category index
   let active = $state(catCfg[0].slug);
@@ -68,11 +110,15 @@
   </div>
 </section>
 
-<!-- chapters -->
-<div class="pb-20 md:pb-28">
+<!-- chapters (stacked cards on tall desktop screens, after codrops/StickySections) -->
+<div bind:this={stack} class="pb-20 md:pb-28">
   {#each categories as c, i}
-    <article id={c.slug} class="scroll-mt-40 pt-20 md:pt-28">
-      <div class="container grid grid-cols-12 items-center gap-y-8 lg:gap-x-8 lg:gap-16">
+    <article id={c.slug} class="stack-card scroll-mt-40 pt-20 md:pt-28 lg:pt-10" style="--i:{i}">
+      <div
+        class="stack-inner container grid grid-cols-12 items-center gap-y-8 lg:gap-x-16 lg:rounded-[40px] lg:border lg:border-ink/10 lg:p-12 lg:shadow-[0_-30px_60px_-40px_rgba(10,36,18,.35)] {i % 2
+          ? 'lg:bg-cream'
+          : 'lg:bg-paper'}"
+      >
         <div class="col-span-12 lg:col-span-6 {i % 2 ? 'lg:order-2' : ''}" use:reveal>
           <div class="relative overflow-hidden rounded-[32px] {c.tone} {c.fit === 'cover' ? '' : 'p-8 md:p-12'}">
             {#if c.image && c.fit === 'cover'}
@@ -123,6 +169,8 @@
     </article>
   {/each}
 </div>
+
+<Catalogue />
 
 <!-- Alimentation & Santé -->
 <section class="pb-20 md:pb-28">

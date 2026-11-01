@@ -1,0 +1,28 @@
+{
+  "fr": {
+    "name": "MU BOOST",
+    "description": "Fertilisant de la gamme Pépinière Semences d’Avenir, disponible en flacon et en bidon.",
+    "unit": "",
+    "category": "fertilisants",
+    "images": [
+      "/assets/images/psa/products/mu-boost-flacon.jpg",
+      "/assets/images/psa/products/mu-boost-bidon.jpg"
+    ],
+    "price": "",
+    "months": [],
+    "inStock": true
+  },
+  "en": {
+    "name": "MU BOOST",
+    "description": "Fertiliser from the Pépinière Semences d’Avenir range, available in a bottle and a jerrycan.",
+    "unit": "",
+    "category": "fertilisants",
+    "images": [
+      "/assets/images/psa/products/mu-boost-flacon.jpg",
+      "/assets/images/psa/products/mu-boost-bidon.jpg"
+    ],
+    "price": "",
+    "months": [],
+    "inStock": true
+  }
+}

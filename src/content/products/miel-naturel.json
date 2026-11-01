@@ -1,0 +1,22 @@
+{
+  "fr": {
+    "name": "Miel naturel",
+    "description": "Miel pur et brut, récolté localement.",
+    "unit": "",
+    "category": "tisanes-miel",
+    "images": [],
+    "price": "",
+    "months": [],
+    "inStock": true
+  },
+  "en": {
+    "name": "Natural honey",
+    "description": "Pure raw honey, locally harvested.",
+    "unit": "",
+    "category": "tisanes-miel",
+    "images": [],
+    "price": "",
+    "months": [],
+    "inStock": true
+  }
+}

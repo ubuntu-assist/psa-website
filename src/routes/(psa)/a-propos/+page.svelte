@@ -19,6 +19,7 @@
   import Seo from '$lib/psa/Seo.svelte';
   import ScrollText from '$lib/psa/ScrollText.svelte';
   import Topography from '$lib/psa/Topography.svelte';
+  import Timeline from '$lib/psa/Timeline.svelte';
 </script>
 
 <Seo title={$_('aproposPage.title')} description={$_('seo.apropos')} image="/og/a-propos.jpg" />
@@ -56,6 +57,9 @@
     </div>
   </div>
 </section>
+
+<!-- Notre histoire -->
+<Timeline />
 
 <!-- Vision -->
 <section class="grain glow-sunrise relative overflow-hidden bg-forest text-paper">

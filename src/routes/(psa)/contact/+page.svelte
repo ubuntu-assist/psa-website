@@ -3,6 +3,7 @@
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import ContactSection from '$lib/psa/ContactSection.svelte';
   import ScanSection from '$lib/psa/ScanSection.svelte';
+  import QuickQuote from '$lib/psa/QuickQuote.svelte';
   import Seo from '$lib/psa/Seo.svelte';
 </script>
 
@@ -14,6 +15,11 @@
   subtitle={$_('contactPage.subtitle')}
   image="/assets/images/psa/photos/hero-farmer-1200.jpg"
 />
+
+<!-- devis express (phrase à compléter) -->
+<section class="pt-20 md:pt-28">
+  <div class="container"><QuickQuote /></div>
+</section>
 
 <ContactSection />
 

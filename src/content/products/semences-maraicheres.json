@@ -1,0 +1,26 @@
+{
+  "fr": {
+    "name": "Semences en sachets",
+    "description": "Semences conditionnées par Pépinière Semences d’Avenir, en sachets étiquetés. Variétés disponibles sur demande.",
+    "unit": "",
+    "category": "plants-semences",
+    "images": [
+      "/assets/images/psa/products/semences-sachets.jpg"
+    ],
+    "price": "",
+    "months": [],
+    "inStock": true
+  },
+  "en": {
+    "name": "Seeds in packets",
+    "description": "Seeds packed by Pépinière Semences d’Avenir in labelled packets. Varieties available on request.",
+    "unit": "",
+    "category": "plants-semences",
+    "images": [
+      "/assets/images/psa/products/semences-sachets.jpg"
+    ],
+    "price": "",
+    "months": [],
+    "inStock": true
+  }
+}

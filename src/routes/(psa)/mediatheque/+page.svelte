@@ -4,6 +4,8 @@
   import Seo from '$lib/psa/Seo.svelte';
   import { reveal } from '$lib/psa/reveal.js';
   import { LINKS } from '$lib/psa/data.js';
+  import Slideshow from '$lib/psa/Slideshow.svelte';
+  import { scrollProgress, reducedMotion } from '$lib/psa/motion.js';
   import { getMediatheque } from '$lib/content.js';
 
   const media = $derived(getMediatheque($locale));
@@ -20,13 +22,30 @@
   const ICONS = { docs: 'ph-file-text', photos: 'ph-images', videos: 'ph-play-circle' };
   let tab = $state(/** @type {'docs' | 'photos' | 'videos'} */ ('docs'));
 
-  // simple lightbox for the photo gallery
-  let viewing = $state(/** @type {{image:string, caption:string} | null} */ (null));
+  // grid → full-screen slideshow (codrops/GridToSlider + ImageToGridTransition)
+  let viewing = $state(/** @type {number | null} */ (null));
+  let origin = $state(/** @type {HTMLElement | null} */ (null));
+  /** @param {number} k @param {Event} e */
+  const open = (k, e) => {
+    origin = /** @type {HTMLElement} */ (e.currentTarget).querySelector('img');
+    viewing = k;
+  };
+
+  // with 6+ photos, desktop shows 3 columns drifting in opposite directions (codrops/ColumnScroll)
+  const columns = $derived(
+    photos.length >= 6 ? [0, 1, 2].map((c) => photos.map((p, k) => ({ ...p, k })).filter((p) => p.k % 3 === c)) : []
+  );
+  let drift = $state(0);
+  /** @type {HTMLElement | undefined} */
+  let gallery = $state();
+  $effect(() => {
+    if (!gallery || !columns.length || reducedMotion() || !matchMedia('(min-width: 992px)').matches) return;
+    return scrollProgress(gallery, { cb: (v) => (drift = v), start: 1, end: 0 }).destroy;
+  });
 </script>
 
 <Seo title={$_('mediatheque.title')} description={$_('seo.mediatheque')} image="/og/mediatheque.jpg" />
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (viewing = null)} />
 
 <PageHeader
   kicker={$_('nav.mediatheque')}
@@ -81,20 +100,31 @@
         {/each}
       </ul>
     {:else if tab === 'photos'}
-      <ul class="columns-1 gap-6 sm:columns-2 lg:columns-3">
-        {#each photos as ph}
-          <li class="mb-6 break-inside-avoid">
-            <button type="button" onclick={() => (viewing = ph)} class="group block w-full text-left">
-              <span class="block overflow-hidden rounded-[24px] bg-cream">
-                <img src={ph.image} alt={ph.caption} loading="lazy" class="w-full transition-transform duration-700 group-hover:scale-[1.03]" />
-              </span>
-              <span class="flex items-center justify-between gap-3 pt-3 text-sm font-semibold text-ink/70">
-                {ph.caption}<i class="ph-bold ph-arrows-out-simple"></i>
-              </span>
-            </button>
-          </li>
-        {/each}
-      </ul>
+      {#snippet tile(/** @type {{image:string, caption:string}} */ ph, /** @type {number} */ k)}
+        <button type="button" data-photo={k} onclick={(e) => open(k, e)} class="group block w-full text-left">
+          <span class="block overflow-hidden rounded-[24px] bg-cream">
+            <img src={ph.image} alt={ph.caption} loading="lazy" class="w-full transition-transform duration-700 group-hover:scale-[1.03]" />
+          </span>
+          <span class="flex items-center justify-between gap-3 pt-3 text-sm font-semibold text-ink/70">
+            {ph.caption}<i class="ph-bold ph-arrows-out-simple"></i>
+          </span>
+        </button>
+      {/snippet}
+      {#if columns.length}
+        <div bind:this={gallery} class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:overflow-hidden lg:py-16">
+          {#each columns as col, c}
+            <ul class="flex flex-col gap-6" style="translate: 0 {(c === 1 ? 1 : -1) * (drift - 0.5) * 140}px">
+              {#each col as ph}<li>{@render tile(ph, ph.k)}</li>{/each}
+            </ul>
+          {/each}
+        </div>
+      {:else}
+        <ul class="columns-1 gap-6 sm:columns-2 lg:columns-3">
+          {#each photos as ph, k}
+            <li class="mb-6 break-inside-avoid">{@render tile(ph, k)}</li>
+          {/each}
+        </ul>
+      {/if}
     {:else}
       {#if videos.length}
         <ul class="grid gap-6 pb-10 md:grid-cols-2">
@@ -147,15 +177,6 @@
   </div>
 </section>
 
-{#if viewing}
-  <div class="fixed inset-0 z-[100] flex items-center justify-center bg-forest/95 p-4 backdrop-blur" role="dialog" aria-modal="true" aria-label={viewing.caption}>
-    <button class="absolute inset-0 cursor-default" aria-label={$_('common.close')} onclick={() => (viewing = null)}></button>
-    <figure class="rise relative max-h-full max-w-5xl">
-      <img src={viewing.image} alt={viewing.caption} class="max-h-[80vh] w-auto rounded-[20px]" />
-      <figcaption class="pt-4 text-center font-display text-lg text-paper">{viewing.caption}</figcaption>
-    </figure>
-    <button class="absolute right-4 top-4 flex size-12 items-center justify-center rounded-full bg-paper text-xl text-ink" aria-label={$_('common.close')} onclick={() => (viewing = null)}>
-      <i class="ph-bold ph-x"></i>
-    </button>
-  </div>
+{#if viewing !== null}
+  <Slideshow {photos} bind:index={viewing} {origin} onclose={() => (viewing = null)} />
 {/if}
