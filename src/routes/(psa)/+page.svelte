@@ -19,6 +19,7 @@
   import {
     secteurs as secteursCfg,
     categories as catCfg,
+    glyph,
     certifsIcons,
     pourquoiIcons,
     waAgri
@@ -287,7 +288,7 @@
             </div>
           {:else}
             <div class="flex flex-1 items-center justify-center">
-              <i class="ph-thin {c.icon} text-[96px] text-forest/70 transition-transform duration-700 group-hover:scale-110"></i>
+              <img src={glyph(c.glyph)} alt="" class="size-24 transition-transform duration-700 group-hover:scale-110" />
             </div>
           {/if}
 

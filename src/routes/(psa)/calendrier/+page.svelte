@@ -5,6 +5,8 @@
   import Seo from '$lib/psa/Seo.svelte';
   import { reveal } from '$lib/psa/reveal.js';
   import RainfallChart from '$lib/psa/RainfallChart.svelte';
+  import Frise from '$lib/psa/Frise.svelte';
+  import Germination from '$lib/psa/Germination.svelte';
   import { magnetic } from '$lib/psa/motion.js';
   import { wa } from '$lib/psa/data.js';
   import { getCalendar } from '$lib/content.js';
@@ -160,6 +162,7 @@
 <!-- l'année -->
 <section class="s-pad pat-paper bg-cream">
   <div class="container">
+    <Frise class="max-w-[900px] pb-12" />
     <div use:reveal>
       <h2 class="t-h2">{$_('calendar.yearTitlePre')}<span class="t-em text-moss">{$_('calendar.yearTitleEm')}</span></h2>
       <p class="t-lead max-w-[760px] pt-5">{cal.intro}</p>
@@ -171,12 +174,8 @@
       </div>
     {/if}
 
-    <!-- legend -->
-    <ul class="flex flex-wrap gap-x-5 gap-y-2 pt-8 text-sm font-semibold">
-      {#each PHASES as p}
-        <li class="flex items-center gap-2"><span class="h-3 w-6 rounded-full {PHASE_STYLE[p]}"></span>{$_('calendar.phases.' + p)}</li>
-      {/each}
-    </ul>
+    <!-- legend: the four phases as one growing plant -->
+    <Germination class="pt-10" />
 
     <p class="pt-6 text-xs text-ink/50 lg:hidden"><i class="ph ph-arrows-left-right"></i> {$_('calendar.scrollHint')}</p>
     <div class="mt-3 overflow-x-auto rounded-[24px] border border-ink/10 bg-paper lg:mt-8">

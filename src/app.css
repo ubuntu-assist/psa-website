@@ -632,6 +632,22 @@ input[type="number"] {
   transform: none;
 }
 
+/* Word pill: one word on a field pattern (motifs in static/assets/images/psa/glyphs/) */
+.word-pill {
+  display: inline-block;
+  padding: 0.02em 0.32em 0.08em;
+  border-radius: 999px;
+  background-size: 2.4em 1.2em;
+}
+.pill-sillons {
+  background-color: #1b8a3d;
+  background-image: url('/assets/images/psa/glyphs/motif-sillons.svg');
+}
+.pill-pluie {
+  background-color: #fdc500;
+  background-image: url('/assets/images/psa/glyphs/motif-pluie.svg');
+}
+
 /* Clip-path reveals (driven by the `clipReveal` action) */
 .clip-reveal {
   transition: clip-path 1.2s cubic-bezier(0.7, 0, 0.2, 1) var(--clip-delay, 0ms);
@@ -722,29 +738,6 @@ input[type="number"] {
   animation: psa-marquee 40s linear infinite;
 }
 
-/* Line illustration that draws itself (paths need pathLength="1") */
-.draw path,
-.draw circle {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: psa-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
-}
-.draw path:nth-child(n + 3) {
-  animation-delay: 0.6s;
-}
-.draw path:nth-child(n + 6) {
-  animation-delay: 0.9s;
-}
-.draw path:nth-child(n + 9),
-.draw circle {
-  animation-delay: 1.2s;
-}
-@keyframes psa-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* Scroll cue */
 @keyframes psa-cue {
   0%,
@@ -789,11 +782,6 @@ input[type="number"] {
   .spin-slow,
   .scroll-cue {
     animation: none;
-  }
-  .draw path,
-  .draw circle {
-    animation: none;
-    stroke-dashoffset: 0;
   }
 }
 

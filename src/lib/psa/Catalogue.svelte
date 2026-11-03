@@ -7,7 +7,7 @@
   import { fade, scale } from 'svelte/transition';
   import { _, json, locale } from 'svelte-i18n';
   import { getProducts } from '$lib/content.js';
-  import { categories as catCfg, wa, waAgri } from './data.js';
+  import { categories as catCfg, glyph, wa, waAgri } from './data.js';
   import { currentMonth } from './calendar.js';
   import { reveal } from './reveal.js';
 
@@ -29,7 +29,7 @@
     const i = catCfg.findIndex((c) => c.slug === slug);
     return i >= 0 ? titles[i] : slug;
   };
-  const icon = (/** @type {string} */ slug) => catCfg.find((c) => c.slug === slug)?.icon || 'ph-plant';
+  const catGlyph = (/** @type {string} */ slug) => catCfg.find((c) => c.slug === slug)?.glyph || 'pousse';
   const tone = (/** @type {string} */ slug) => catCfg.find((c) => c.slug === slug)?.tone || 'bg-cream';
 
   // photo strip index per product
@@ -97,7 +97,7 @@
                     </div>
                   {/if}
                 {:else}
-                  <div class="flex h-full items-center justify-center"><i class="ph-thin {icon(p.category)} text-[84px] text-forest/60"></i></div>
+                  <div class="flex h-full items-center justify-center"><img src={glyph(p.glyph || catGlyph(p.category))} alt="" class="size-24" /></div>
                 {/if}
                 {#if p.inStock === false}
                   <span class="absolute left-3 top-3 rounded-full bg-paper px-2.5 py-1 text-[11px] font-bold">{$_('catalogue.outOfStock')}</span>

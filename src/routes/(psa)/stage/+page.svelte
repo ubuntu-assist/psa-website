@@ -1,5 +1,6 @@
 <script>
   import { _, json } from 'svelte-i18n';
+  import { glyph } from '$lib/psa/data.js';
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import InternshipForm from '$lib/psa/InternshipForm.svelte';
   import { reveal } from '$lib/psa/reveal.js';
@@ -22,6 +23,7 @@
   <div class="container grid grid-cols-12 gap-y-10 lg:gap-x-10 lg:gap-16">
     <div class="col-span-12 lg:col-span-5" use:reveal>
       <h2 class="t-h2">{$_('stage.introTitle')}</h2>
+      <img src={glyph('planteur')} alt="" class="mt-10 hidden w-[280px] lg:block" />
     </div>
     <p class="t-lead col-span-12 lg:col-span-6 lg:col-start-7" use:reveal={{ delay: 100 }}>{$_('stage.introPara')}</p>
   </div>

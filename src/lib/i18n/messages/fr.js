@@ -103,6 +103,13 @@ export default {
     error: 'Échec de l’envoi, réessayez.'
   },
 
+  notFound: {
+    title: "Cette page n'a pas germé",
+    text: "L'adresse est peut-être ancienne ou mal saisie. Repartons d'un terrain connu.",
+    errorTitle: 'Un problème est survenu',
+    errorText: 'Réessayez dans un instant, ou revenez à l’accueil.',
+    home: "Retour à l'accueil"
+  },
   results: {
     titlePre: 'Résultats ',
     titleEm: 'sur le terrain',

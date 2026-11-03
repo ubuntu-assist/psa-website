@@ -4,6 +4,7 @@
   import { getCalendar } from '$lib/content.js';
   import { cropsForMonth, currentMonth, monthName, phasesIn, PHASE_STYLE } from './calendar.js';
   import { reveal } from './reveal.js';
+  import Germination from './Germination.svelte';
 
   // prerendered with the build month, then corrected in the visitor's browser
   let month = $state(currentMonth());
@@ -27,6 +28,7 @@
       <a href="/calendrier" class="btn-primary mt-8">
         {$_('calendar.teaserCta')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span>
       </a>
+      <Germination class="pt-10" />
     </div>
 
     <div class="col-span-12 grid gap-4 sm:grid-cols-2 lg:col-span-7" use:reveal={{ delay: 120 }}>

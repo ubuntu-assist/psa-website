@@ -87,6 +87,7 @@ collections:
       - { name: price, label: Prix, widget: string, required: false, i18n: duplicate, hint: 'Ex. 1 500 FCFA. Laisser vide = « Prix sur demande ».' }
       - { name: unit, label: Unité, widget: string, required: false, i18n: true, hint: 'Ex. le plant, le sac de 20 kg.' }
       - { name: months, label: Mois de disponibilité / de saison, widget: select, multiple: true, required: false, i18n: duplicate, options: [{ label: Janvier, value: 1 }, { label: Février, value: 2 }, { label: Mars, value: 3 }, { label: Avril, value: 4 }, { label: Mai, value: 5 }, { label: Juin, value: 6 }, { label: Juillet, value: 7 }, { label: Août, value: 8 }, { label: Septembre, value: 9 }, { label: Octobre, value: 10 }, { label: Novembre, value: 11 }, { label: Décembre, value: 12 }] }
+      - { name: glyph, label: Illustration si pas de photo, widget: select, required: false, i18n: duplicate, hint: "Dessin affiché quand le produit n'a pas de photo. Sinon, celui de sa catégorie.", options: [graine, pousse, soleil, goutte, sillon, feuille, butte, racines, agrume, miel, tisane, livre, charbon, houe] }
       - { name: inStock, label: Disponible, widget: boolean, default: true, i18n: duplicate }
       - name: result
         label: Résultat avant / après

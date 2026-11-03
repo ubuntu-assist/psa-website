@@ -21,6 +21,7 @@
   import ScrollText from '$lib/psa/ScrollText.svelte';
   import Topography from '$lib/psa/Topography.svelte';
   import Timeline from '$lib/psa/Timeline.svelte';
+  import Tige from '$lib/psa/Tige.svelte';
 </script>
 
 <Seo title={$_('aproposPage.title')} description={$_('seo.apropos')} image="/og/a-propos.jpg" />
@@ -66,7 +67,10 @@
 <section class="grain glow-sunrise relative overflow-hidden bg-forest text-paper">
   <Topography class="absolute inset-0 h-full w-full" color="#FDC500" opacity={0.13} seed={3} peaks={2} rings={12} />
   <div class="container relative z-10 s-pad">
-    <h2 class="t-h4 text-sun" use:reveal>{$_('aproposPage.visionTitle')} — 2030</h2>
+    <div class="flex items-end gap-12">
+    <Tige class="hidden w-[120px] shrink-0 lg:block xl:w-[150px]" />
+    <div class="min-w-0">
+    <h2 class="t-h4 text-sun" use:reveal>{$_('aproposPage.visionTitle')} <span class="word-pill pill-pluie text-ink">2030</span></h2>
     <ScrollText
       text={'« ' + (vision[0] || '') + ' »'}
       highlights={arr('aproposPage.visionHighlights')}
@@ -76,6 +80,8 @@
     {#if vision[1]}
       <p class="t-lead max-w-[640px] pt-10 !text-paper/70" use:reveal>{vision[1]}</p>
     {/if}
+    </div>
+    </div>
   </div>
 </section>
 

@@ -102,6 +102,13 @@ export default {
     error: 'Sending failed, please try again.'
   },
 
+  notFound: {
+    title: "This page didn't sprout",
+    text: 'The address may be old or mistyped. Let’s go back to familiar ground.',
+    errorTitle: 'Something went wrong',
+    errorText: 'Try again in a moment, or go back to the home page.',
+    home: 'Back to home'
+  },
   results: {
     titlePre: 'Results ',
     titleEm: 'in the field',

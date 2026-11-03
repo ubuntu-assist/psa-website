@@ -7,7 +7,8 @@
     "images": [],
     "price": "",
     "months": [],
-    "inStock": true
+    "inStock": true,
+    "glyph": "miel"
   },
   "en": {
     "name": "Natural honey",
@@ -17,6 +18,7 @@
     "images": [],
     "price": "",
     "months": [],
-    "inStock": true
+    "inStock": true,
+    "glyph": "miel"
   }
 }

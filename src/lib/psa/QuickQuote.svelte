@@ -3,7 +3,7 @@
   // completes a sentence (who, where, what, when) with inline selects and fields, and it is
   // sent pre-filled to PSA's WhatsApp. Works with the keyboard; values are real form controls.
   import { _, json } from 'svelte-i18n';
-  import { wa } from './data.js';
+  import { glyph, wa } from './data.js';
   import { burst, magnetic } from './motion.js';
 
   const roles = $derived(/** @type {string[]} */ ($json('quickQuote.roles') || []));
@@ -30,7 +30,8 @@
 </script>
 
 <form onsubmit={send} class="grain pat-seeds relative overflow-hidden rounded-[32px] bg-forest p-6 text-paper sm:p-10" novalidate>
-  <div class="relative z-10">
+  <img src={glyph('planteur', true)} alt="" class="absolute bottom-0 right-8 hidden w-[270px] lg:block xl:right-14 xl:w-[320px]" />
+  <div class="relative z-10 lg:pr-[290px] xl:pr-[370px]">
     <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-sun">
       <i class="ph-bold ph-lightning"></i>{$_('quickQuote.title')}
     </p>

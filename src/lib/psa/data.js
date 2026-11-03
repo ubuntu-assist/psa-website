@@ -109,6 +109,10 @@ export const NAV = [
   { key: 'contact', href: '/contact' }
 ];
 
+// PSA illustrations (static/assets/images/psa/glyphs/); `dark` is the version for dark backgrounds.
+/** @param {string} name @param {boolean} [dark] */
+export const glyph = (name, dark = false) => `/assets/images/psa/glyphs/${name}-${dark ? 'dark' : 'light'}.svg`;
+
 // « Nos secteurs d'activités » — same order as `secteurs.items` in the i18n files
 // Stock photos in static/assets/images/psa/stock/ come from Unsplash (Unsplash License,
 // free for commercial use). Source photo ids, for credits or replacement:
@@ -132,13 +136,13 @@ export const secteurs = [
 // shots from the brief (white background, shown whole); 'cover' = interim stock photos.
 // `cta` picks the button.
 export const categories = [
-  { slug: 'plants-semences', tone: 'bg-sage', icon: 'ph-plant', image: 'psa/photos/plants-semences.jpg', fit: 'contain', cta: 'order' },
-  { slug: 'fertilisants', tone: 'bg-sunsoft', icon: 'ph-drop', image: 'psa/photos/fertilisants.jpg', fit: 'contain', cta: 'order' },
-  { slug: 'tisanes-miel', tone: 'bg-claysoft', icon: 'ph-flower-lotus', image: 'home_one_contact_img.jpg', fit: 'cover', cta: 'order' },
-  { slug: 'formations', tone: 'bg-cream', icon: 'ph-graduation-cap', image: 'fixed_price_service_img.jpg', fit: 'cover', cta: 'stage' },
-  { slug: 'prestations', tone: 'bg-sage', icon: 'ph-tractor', image: 'psa/photos/prestations.jpg', fit: 'contain', cta: 'contact' },
-  { slug: 'naturopathie', tone: 'bg-claysoft', icon: 'ph-heartbeat', image: 'safe_guard_section_img.jpg', fit: 'cover', cta: 'contact' },
-  { slug: 'equipements', tone: 'bg-sunsoft', icon: 'ph-wrench', image: STOCK + 'equipements.jpg', fit: 'cover', cta: 'order' }
+  { slug: 'plants-semences', glyph: 'pousse', tone: 'bg-sage', icon: 'ph-plant', image: 'psa/photos/plants-semences.jpg', fit: 'contain', cta: 'order' },
+  { slug: 'fertilisants', glyph: 'goutte', tone: 'bg-sunsoft', icon: 'ph-drop', image: 'psa/photos/fertilisants.jpg', fit: 'contain', cta: 'order' },
+  { slug: 'tisanes-miel', glyph: 'tisane', tone: 'bg-claysoft', icon: 'ph-flower-lotus', image: 'home_one_contact_img.jpg', fit: 'cover', cta: 'order' },
+  { slug: 'formations', glyph: 'livre', tone: 'bg-cream', icon: 'ph-graduation-cap', image: 'fixed_price_service_img.jpg', fit: 'cover', cta: 'stage' },
+  { slug: 'prestations', glyph: 'sillon', tone: 'bg-sage', icon: 'ph-tractor', image: 'psa/photos/prestations.jpg', fit: 'contain', cta: 'contact' },
+  { slug: 'naturopathie', glyph: 'feuille', tone: 'bg-claysoft', icon: 'ph-heartbeat', image: 'safe_guard_section_img.jpg', fit: 'cover', cta: 'contact' },
+  { slug: 'equipements', glyph: 'houe', tone: 'bg-sunsoft', icon: 'ph-wrench', image: STOCK + 'equipements.jpg', fit: 'cover', cta: 'order' }
 ];
 
 export const certifsIcons = [

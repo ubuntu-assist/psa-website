@@ -1,7 +1,7 @@
 <script>
   import { page } from '$app/stores';
   import { _ } from 'svelte-i18n';
-  import { NAV } from './data.js';
+  import { NAV, glyph } from './data.js';
   import Rain from './Rain.svelte';
 
   /** @type {{ title: string, subtitle?: string, kicker?: string, image?: string, imageAlt?: string, crumbs?: {label:string, href?:string}[], rain?: boolean }} */
@@ -96,58 +96,14 @@
               <img src="/assets/images/logo.png" alt="" class="absolute left-1/2 top-1/2 size-[46%] -translate-x-1/2 -translate-y-1/2" />
             </div>
 
-            <!-- line-drawn seedling peeking over the arch -->
-            <svg
-              viewBox="0 0 200 260"
-              class="draw absolute -right-4 -top-10 hidden w-28 text-moss lg:block xl:-right-10"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              {@render seedling()}
-            </svg>
+            <!-- seedling peeking over the arch -->
+            <img src={glyph('pousse')} alt="" class="absolute -right-4 -top-10 hidden w-24 lg:block xl:-right-10" />
           </div>
         {:else}
-          <svg
-            viewBox="0 0 200 260"
-            class="draw ml-auto w-full max-w-[300px] text-moss"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            {@render seedling()}
-          </svg>
+          <img src={glyph('pousse')} alt="" class="ml-auto w-full max-w-[240px]" />
         {/if}
       </div>
     </div>
   </div>
   <span id="contenu" class="absolute bottom-0" aria-hidden="true"></span>
 </section>
-
-{#snippet seedling()}
-  <!-- ground -->
-  <path pathLength="1" d="M18 200 C 60 194, 140 206, 182 198" />
-  <path pathLength="1" d="M40 210 C 70 207, 120 213, 160 208" opacity="0.5" />
-  <!-- stem -->
-  <path pathLength="1" d="M100 200 C 100 172, 97 140, 102 98" />
-  <!-- left leaf + vein -->
-  <path pathLength="1" d="M100 146 C 72 142, 50 118, 50 88 C 78 90, 98 114, 100 146 Z" />
-  <path pathLength="1" d="M100 146 C 86 130, 70 112, 55 93" />
-  <!-- right leaf + vein -->
-  <path pathLength="1" d="M102 116 C 126 104, 152 82, 160 50 C 130 52, 106 78, 102 116 Z" />
-  <path pathLength="1" d="M102 116 C 120 96, 138 76, 156 55" />
-  <!-- bud -->
-  <path pathLength="1" d="M102 98 C 96 88, 98 76, 106 70 C 112 78, 110 90, 102 98 Z" />
-  <!-- roots -->
-  <path pathLength="1" d="M100 200 C 95 215, 86 226, 76 240" />
-  <path pathLength="1" d="M100 200 C 105 216, 113 228, 124 236" />
-  <path pathLength="1" d="M100 204 C 100 220, 101 232, 99 248" />
-  <!-- sun -->
-  <circle pathLength="1" cx="164" cy="150" r="14" class="text-sun" stroke="#FDC500" />
-{/snippet}

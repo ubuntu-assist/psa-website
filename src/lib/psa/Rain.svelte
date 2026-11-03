@@ -10,11 +10,9 @@
   let { intensity = 1 } = $props();
   /** @type {HTMLCanvasElement | undefined} */
   let canvas = $state();
-  let on = $state(false);
 
   onMount(() => {
     if (!canvas || reducedMotion() || !matchMedia('(min-width: 992px)').matches) return;
-    on = true;
     const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
     const dpr = Math.min(2, devicePixelRatio || 1);
     let w = 0, h = 0, raf = 0, visible = true;
@@ -59,4 +57,4 @@
   });
 </script>
 
-<canvas bind:this={canvas} class="pointer-events-none absolute inset-0 h-full w-full {on ? '' : 'hidden'}" aria-hidden="true"></canvas>
+<canvas bind:this={canvas} class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true"></canvas>

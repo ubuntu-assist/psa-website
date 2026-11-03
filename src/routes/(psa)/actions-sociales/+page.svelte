@@ -2,7 +2,7 @@
   import { _, json } from 'svelte-i18n';
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import { reveal } from '$lib/psa/reveal.js';
-  import { DON, actionsIcons, actionsImages, wa } from '$lib/psa/data.js';
+  import { DON, actionsIcons, actionsImages, glyph, wa } from '$lib/psa/data.js';
   import { burst, clipReveal } from '$lib/psa/motion.js';
   import { toast } from '$lib/psa/toast.svelte.js';
 
@@ -83,8 +83,8 @@
     <div class="grid grid-cols-12 gap-y-10 lg:gap-x-10">
       <div class="col-span-12 lg:col-span-5">
         <div class="lg:sticky lg:top-32" use:reveal>
-          <i class="ph-fill ph-heart text-4xl text-sun"></i>
-          <h2 class="t-h2 pt-6">{$_('actionsPage.appeal')}</h2>
+          <img src={glyph('visage', true)} alt="" class="w-[170px] lg:w-[220px]" />
+          <h2 class="t-h2 pt-8">{$_('actionsPage.appeal')}</h2>
           <p class="t-lead pt-6 !text-paper/70">{$_('actionsPage.donText')}</p>
           <p class="pt-10 text-sm text-paper/60">{$_('actionsPage.thanks')}</p>
           <a href={wa($_('actionsPage.waMessage'))} target="_blank" rel="noopener" class="btn-sun mt-5">

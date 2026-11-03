@@ -24,7 +24,7 @@ export const SEASON_OF = /** @type {Record<number, 'dry' | 'rain1' | 'rain2'>} *
 });
 export const SEASON_STYLE = { dry: 'bg-claysoft text-ink', rain1: 'bg-sage text-forest', rain2: 'bg-moss/20 text-forest' };
 
-/** @param {number} m 1–12 @param {string | null | undefined} locale @param {'long' | 'short'} [style] */
+/** @param {number} m 1–12 @param {string | null | undefined} locale @param {'long' | 'short' | 'narrow'} [style] */
 export function monthName(m, locale, style = 'long') {
   const s = new Intl.DateTimeFormat(String(locale || 'fr').startsWith('en') ? 'en-GB' : 'fr-FR', {
     month: style,

@@ -4,7 +4,8 @@
   import { onMount } from 'svelte';
   import { burst, scrollProgress, reducedMotion } from './motion.js';
   import { toast } from './toast.svelte.js';
-  import { NIU, RC, TEL_1, TEL_2, TEL_1_HREF, TEL_2_HREF, EMAIL, LINKS, socials } from './data.js';
+  import Frise from './Frise.svelte';
+  import { glyph, NIU, RC, TEL_1, TEL_2, TEL_1_HREF, TEL_2_HREF, EMAIL, LINKS, socials } from './data.js';
 
   const stats = $derived(/** @type {{value:string,label:string}[]} */ ($json('footer.stats')) || []);
 
@@ -180,11 +181,17 @@
     </div>
   </div>
 
+  <!-- the year's seasons, then the field and the closing line -->
+  <div class="container relative z-10 pt-4">
+    <a href="/calendrier" class="block" aria-label={$_('calendar.nav')}><Frise dark /></a>
+  </div>
+  <img src={glyph('champ', true)} alt="" loading="lazy" class="relative z-10 mt-10 w-full" />
+
   <!-- closing line: logo + « Semons l'avenir » -->
-  <div class="relative z-10 flex select-none items-center justify-center gap-[2vw] overflow-hidden px-[3vw] pb-[3vw] pt-4" aria-hidden="true">
+  <div class="relative z-10 flex select-none items-center justify-center gap-[2vw] overflow-hidden px-[3vw] pb-[3vw] pt-10" aria-hidden="true">
     <img src="/assets/images/logo.png" alt="" class="spin-slow w-[11vw] max-w-[150px] shrink-0" />
-    <p class="t-display whitespace-nowrap text-[12vw] text-paper" style="line-height:1.05 !important">
-      {$_('footer.bigLinePre')}<span class="t-em text-sun">{$_('footer.bigLineEm')}</span>
+    <p class="t-display whitespace-nowrap text-[10vw] text-paper" style="line-height:1.15 !important">
+      {$_('footer.bigLinePre')}<span class="word-pill pill-sillons t-em text-paper">{$_('footer.bigLineEm')}</span>
     </p>
   </div>
   </div>

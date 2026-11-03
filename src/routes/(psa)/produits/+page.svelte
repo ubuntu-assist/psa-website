@@ -7,7 +7,7 @@
   import Results from '$lib/psa/Results.svelte';
   import { reveal } from '$lib/psa/reveal.js';
   import { clipReveal, hoverImage } from '$lib/psa/motion.js';
-  import { categories as catCfg, waAgri } from '$lib/psa/data.js';
+  import { categories as catCfg, glyph, waAgri } from '$lib/psa/data.js';
 
   const categories = $derived(
     /** @type {any[]} */ ($json('categories') || []).map((t, i) => ({ ...catCfg[i], ...t }))
@@ -97,7 +97,7 @@
             ? 'bg-forest text-paper'
             : 'text-ink/60 hover:bg-cream hover:text-ink'}"
         >
-          <span class="font-display text-xs opacity-60">0{i + 1}</span>{c.titre}
+          <img src={glyph(c.glyph, active === c.slug)} alt="" class="size-4" />{c.titre}
         </a>
       </li>
     {/each}
@@ -130,7 +130,7 @@
               <img src="/assets/images/{c.image}" alt={c.titre} loading="lazy" class="mx-auto max-h-[380px] w-auto mix-blend-multiply" />
             {:else}
               <div class="flex aspect-[4/3] items-center justify-center">
-                <i class="ph-thin {c.icon} text-[180px] text-forest/70"></i>
+                <img src={glyph(c.glyph)} alt="" class="size-40" />
               </div>
             {/if}
             <span class="absolute left-5 top-5 flex size-12 items-center justify-center rounded-full bg-paper text-xl text-forest">
