@@ -14,6 +14,15 @@
   const whoList = $derived(/** @type {string[]} */ (arr('aproposPage.whoList')));
   const vision = $derived(/** @type {string[]} */ (arr('aproposPage.vision')));
   const missionList = $derived(/** @type {string[]} */ (arr('aproposPage.missionList')));
+  const VALUE_TINTS = [
+    ['bg-sage', 'text-moss'],
+    ['bg-[#FCE8EA]', 'text-clay'],
+    ['bg-[#E6F0FB]', 'text-cblue'],
+    ['bg-[#E5E7EE]', 'text-cnavy'],
+    ['bg-sunsoft', 'text-cbrown'],
+    ['bg-claysoft', 'text-clay']
+  ];
+  const CERT_TINTS = ['bg-sage text-moss', 'bg-[#E6F0FB] text-cblue', 'bg-sunsoft text-cbrown', 'bg-sage text-cgreen', 'bg-claysoft text-clay'];
   const values = $derived(arr('aproposPage.values').map((t, i) => ({ icon: valeursIcons[i], ...t })));
 
   const CERT = '/assets/images/psa/photos/certificat-activite-semenciere.jpg';
@@ -107,12 +116,14 @@
 <section class="s-pad">
   <div class="container">
     <SectionHead label={$_('aproposPage.valuesKicker')} title={$_('aproposPage.valuesTitle')} intro={$_('aproposPage.valuesIntro')} />
-    <ul class="mt-14 grid overflow-hidden rounded-[24px] border border-line bg-ink/10 sm:grid-cols-2 lg:grid-cols-3" style="gap:1px">
+    <!-- pastel tiles, after taramoney.com « Are you tired of… » -->
+    <ul class="mx-auto mt-14 grid max-w-[1180px] gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
       {#each values as v, i}
-        <li class="group bg-cream p-8 transition-colors duration-500 hover:bg-paper lg:p-10" use:reveal={{ delay: (i % 3) * 80 }}>
-          <i class="ph-bold {v.icon} text-3xl text-moss"></i>
+        {@const t = VALUE_TINTS[i % VALUE_TINTS.length]}
+        <li class="rounded-[22px] p-7 transition-transform duration-500 hover:-translate-y-1 lg:p-8 {t[0]}" use:reveal={{ delay: (i % 3) * 80 }}>
+          <span class="grid size-12 place-items-center rounded-2xl bg-white text-[24px] shadow-[0_6px_16px_-8px_rgba(0,0,0,.2)] {t[1]}"><i class="ph-fill {v.icon}"></i></span>
           <h3 class="t-h4 pt-6">{v.titre}</h3>
-          <p class="pt-3 text-ink/70">{v.texte}</p>
+          <p class="pt-2.5 font-serif text-[17px] italic leading-snug text-ink/70">{v.texte}</p>
         </li>
       {/each}
     </ul>
@@ -126,37 +137,41 @@
   </p>
 </section>
 
-<!-- Certificat et références -->
-<section class="s-pad">
-  <div class="container grid grid-cols-12 items-center gap-y-10 lg:gap-x-10 lg:gap-16">
-    <div class="col-span-12 lg:col-span-5">
-      <SectionHead stacked label={$_('aproposPage.certsKicker')} title={$_('aproposPage.certsTitle')} />
-      <ul class="pt-10">
-        {#each certifs as c, i}
-          <li class="flex gap-4 border-t border-line py-5" use:reveal={{ delay: i * 60 }}>
-            <i class="ph-bold {c.icon} pt-0.5 text-2xl text-moss"></i>
-            <span>
-              <span class="block font-bold">{c.titre}</span>
-              <span class="block pt-1 text-sm text-ink/60">{c.texte}</span>
-            </span>
-          </li>
-        {/each}
-      </ul>
-    </div>
+<!-- Certificat et références — green panel, after taramoney.com « Security & Regulation » -->
+<section class="px-2 py-10 md:px-4 md:py-14">
+  <div class="relative mx-auto max-w-[1400px] overflow-hidden rounded-[36px] bg-cgreen px-5 py-14 text-white sm:px-8 md:py-20 lg:px-14">
+    <div class="pointer-events-none absolute -left-32 -top-40 size-[520px] rounded-full bg-moss/40 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-48 -right-24 size-[460px] rounded-full bg-[#0f3d14] blur-3xl" aria-hidden="true"></div>
+    <div class="relative">
+      <SectionHead dark label={$_('aproposPage.certsKicker')} title={$_('aproposPage.certsTitle')} />
+      <div class="grid items-center gap-10 pt-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+        <ul class="grid gap-3 sm:grid-cols-2">
+          {#each certifs as c, i}
+            <li class="flex items-start gap-3.5 rounded-[20px] bg-white p-4 text-ink {i === certifs.length - 1 && certifs.length % 2 ? 'sm:col-span-2' : ''}" use:reveal={{ delay: i * 60 }}>
+              <span class="grid size-11 shrink-0 place-items-center rounded-xl text-[22px] {CERT_TINTS[i % CERT_TINTS.length]}"><i class="ph-fill {c.icon}"></i></span>
+              <span>
+                <span class="block font-bold leading-tight">{c.titre}</span>
+                <span class="block pt-1 text-[14px] leading-snug text-ink/60">{c.texte}</span>
+              </span>
+            </li>
+          {/each}
+        </ul>
 
-    <figure class="col-span-12 lg:col-span-7">
-      <a href={CERT} target="_blank" rel="noopener" class="group block rounded-[32px] bg-cream p-4 md:p-8 border border-line" use:clipReveal={{ shape: 'curtain', delay: 120 }}>
-        <img
-          src={CERT}
-          alt={$_('aproposPage.certImageAlt')}
-          loading="lazy"
-          class="w-full rounded-[16px] shadow-[0_30px_60px_-30px_rgba(10,36,18,0.45)] transition-transform duration-700 group-hover:scale-[1.02]"
-        />
-      </a>
-      <figcaption class="flex items-center gap-2 pt-4 text-sm text-ink/60">
-        <i class="ph ph-magnifying-glass-plus"></i>{$_('aproposPage.certImageCaption')}
-      </figcaption>
-    </figure>
+        <figure>
+          <a href={CERT} target="_blank" rel="noopener" class="group block rounded-[28px] bg-white p-3 md:p-5" use:clipReveal={{ shape: 'curtain', delay: 120 }}>
+            <img
+              src={CERT}
+              alt={$_('aproposPage.certImageAlt')}
+              loading="lazy"
+              class="w-full rounded-[16px] transition-transform duration-700 group-hover:scale-[1.02]"
+            />
+          </a>
+          <figcaption class="flex items-center justify-center gap-2 pt-4 font-serif text-[15px] italic text-white/75">
+            <i class="ph ph-magnifying-glass-plus not-italic"></i>{$_('aproposPage.certImageCaption')}
+          </figcaption>
+        </figure>
+      </div>
+    </div>
   </div>
 </section>
 

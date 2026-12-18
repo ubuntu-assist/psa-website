@@ -12,14 +12,13 @@
   import PostCard from '$lib/psa/PostCard.svelte';
   import StatsBand from '$lib/psa/StatsBand.svelte';
   import { reveal } from '$lib/psa/reveal.js';
-  import { onMount } from 'svelte';
-  import { reducedMotion } from '$lib/psa/motion.js';
   import {
     secteurs as secteursCfg,
     categories as catCfg,
     glyph,
     pourquoiIcons,
-    waAgri
+    waAgri,
+    TEL_1_HREF
   } from '$lib/psa/data.js';
 
   /** @param {string} k */
@@ -27,36 +26,13 @@
 
   const secteurs = $derived(arr('secteurs.items').map((t, i) => ({ ...secteursCfg[i], ...t })));
   const categories = $derived(arr('categories').map((t, i) => ({ ...catCfg[i], ...t })));
+  const certifs = $derived(arr('certifs'));
   const pourquoi = $derived(arr('pourquoi.items').map((t, i) => ({ icon: pourquoiIcons[i], ...t })));
   const posts = $derived(getPosts($locale));
   const proof = $derived(arr('footer.stats').slice(1, 3));
+  const hectares = $derived(arr('stats.items')[1]);
 
-  // Hero image expansion (after codrops/ImageExpansionTypography): the rounded photo
-  // panel grows past the container margins to full bleed during the first ~450px of scroll.
-  /** @type {HTMLElement | undefined} */
-  let heroVisual = $state();
-  let heroP = $state(0);
-  let gutter = $state(0);
-  onMount(() => {
-    if (reducedMotion() || !heroVisual) return;
-    const mq = matchMedia('(min-width: 768px)');
-    let raf = 0;
-    const measure = () => {
-      const c = heroVisual?.parentElement?.getBoundingClientRect();
-      gutter = mq.matches && c ? Math.max(0, (innerWidth - c.width) / 2) : 0;
-    };
-    const tick = () => ((raf = 0), (heroP = mq.matches ? Math.min(1, scrollY / 450) : 0));
-    const onScroll = () => !raf && (raf = requestAnimationFrame(tick));
-    const onResize = () => (measure(), onScroll());
-    measure();
-    tick();
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onResize);
-    return () => (removeEventListener('scroll', onScroll), removeEventListener('resize', onResize));
-  });
-  const ease = (/** @type {number} */ t) => 1 - Math.pow(1 - t, 3);
 
-  const sectorBg = ['bg-cgreen', 'bg-cbrown', 'bg-cblue', 'bg-ink'];
   const tints = ['bg-sage text-cgreen', 'bg-sunsoft text-cbrown', 'bg-claysoft text-clay', 'bg-[#E3ECFA] text-cblue'];
 
   // bento layout for the 7 categories (4-col grid, 3 rows on desktop)
@@ -73,101 +49,166 @@
 
 <Seo title={$_('meta.homeTitle')} description={$_('meta.homeDesc')} image="/og/home.jpg" />
 
-<!-- ═══ HERO ═══ -->
-<section class="bg-paper">
-  <div class="container flex flex-col items-center pt-12 text-center md:pt-20">
+<!-- ═══ HERO (after taramoney.com: faded portrait, proof chips, CTA pill, green panel) ═══ -->
+<section class="relative isolate overflow-hidden bg-paper">
+  <!-- faded photo, top right — blends into the page -->
+  <div class="hero-fade pointer-events-none absolute right-0 top-0 -z-10 h-[520px] w-full md:h-[640px] md:w-[56%] md:max-w-[880px]" aria-hidden="true">
+    <!-- Photo : Richard Nyoni / Unsplash (Unsplash License) -->
+    <img
+      src="/assets/images/psa/photos/hero-farmer-1200.jpg"
+      srcset="/assets/images/psa/photos/hero-farmer-1200.jpg 1200w, /assets/images/psa/photos/hero-farmer.jpg 2400w"
+      sizes="(min-width: 768px) 56vw, 100vw"
+      alt=""
+      fetchpriority="high"
+      class="h-full w-full object-cover object-[35%_35%]"
+    />
+  </div>
+  <!-- soft glows -->
+  <div class="pointer-events-none absolute -left-40 top-24 -z-10 size-[520px] rounded-full bg-sage blur-3xl" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute left-1/3 top-[-180px] -z-10 size-[420px] rounded-full bg-sunsoft/70 blur-3xl" aria-hidden="true"></div>
+
+  <div class="container flex flex-col items-center pb-14 pt-14 text-center md:pb-16 md:pt-24">
     <p class="t-badge rise"><b>PSA</b>{$_('hero.badge1')}</p>
 
     <h1
-      class="t-display rise max-w-[16ch] pt-7 text-[44px] sm:text-[60px] md:text-[72px] lg:text-[84px] text-balance"
+      class="t-display rise max-w-[15ch] pt-7 text-[46px] sm:text-[64px] md:text-[78px] lg:text-[92px] text-balance"
       style="animation-delay:80ms"
     >
       {$_('hero.name')}
     </h1>
 
-    <p class="t-sub rise max-w-[720px] pt-6 text-balance" style="animation-delay:140ms">{$_('hero.tagline')}</p>
+    <p class="rise max-w-[760px] pt-6 text-[19px] leading-relaxed text-ink/65 md:text-[23px] text-balance" style="animation-delay:140ms">{$_('hero.tagline')}</p>
 
-    <ul class="rise -mx-4 flex max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pt-7 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:flex-wrap sm:justify-center sm:px-0" style="animation-delay:180ms">
-      {#each secteurs as s}
-        <li class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-white px-3.5 py-1.5 text-[15px] font-medium">
-          <i class="ph-fill {s.icon} text-moss"></i>{s.heading}
-        </li>
-      {/each}
-    </ul>
-
-    <div class="rise flex flex-wrap justify-center gap-3 pt-9" style="animation-delay:220ms">
-      <a href={waAgri} target="_blank" rel="noopener" class="btn-primary">
-        <i class="ph-fill ph-whatsapp-logo text-lg"></i>{$_('hero.cta')}
-      </a>
-      <a href="/produits" class="btn-ghost">
-        {$_('hero.discover')}<i class="ph-bold ph-arrow-right"></i>
-      </a>
-    </div>
-
-    <!-- proof line: real figures already published on the site -->
-    <ul class="rise flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-7 text-[15px] text-mute" style="animation-delay:240ms">
+    <!-- proof row -->
+    <ul class="rise mt-8 flex max-w-[980px] flex-wrap items-center justify-center gap-x-7 gap-y-3 border-t border-line pt-6" style="animation-delay:180ms">
       {#each proof as p, i}
-        {#if i}<li aria-hidden="true" class="text-ink/20">•</li>{/if}
-        <li><b class="font-semibold text-ink">{p.value}</b> {p.label}</li>
-      {/each}
-      <li aria-hidden="true" class="text-ink/20">•</li>
-      <li class="flex items-center gap-1.5"><i class="ph-fill ph-seal-check text-moss"></i><b class="font-semibold text-ink">{$_('footer.minader')}</b></li>
-    </ul>
-  </div>
-
-  <div class="container pb-4 pt-12 md:pt-16">
-    <div
-      bind:this={heroVisual}
-      class="rise relative h-[360px] overflow-hidden rounded-[32px] bg-forest sm:h-[460px] md:h-[600px]"
-      style="animation-delay:260ms; {heroP
-        ? `margin-inline:${(-gutter * ease(heroP)).toFixed(1)}px; border-radius:${(32 * (1 - ease(heroP) * 0.6)).toFixed(1)}px`
-        : ''}"
-    >
-      <!-- Photo : Richard Nyoni / Unsplash (Unsplash License) -->
-      <img
-        src="/assets/images/psa/photos/hero-farmer.jpg"
-        srcset="/assets/images/psa/photos/hero-farmer-1200.jpg 1200w, /assets/images/psa/photos/hero-farmer.jpg 2400w"
-        sizes="(min-width: 1400px) 1296px, 100vw"
-        alt={$_('hero.imageAlt')}
-        fetchpriority="high"
-        class="absolute inset-0 h-full w-full object-cover object-[30%_40%]"
-      />
-      <p class="absolute bottom-5 left-5 flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-[15px] font-semibold backdrop-blur md:bottom-8 md:left-8">
-        <i class="ph-fill ph-map-pin text-moss"></i>{$_('hero.badge2')}
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ 01 — SECTEURS ═══ -->
-<section class="s-pad">
-  <div class="container">
-    <SectionHead label={$_('labels.secteurs')} title={$_('home.secteursTitlePre') + $_('home.secteursTitleEm')} />
-
-    <ul class="grid gap-4 pt-14 sm:grid-cols-2 lg:grid-cols-4">
-      {#each secteurs as s, i}
-        <li use:reveal={{ delay: i * 80 }}>
-          <a
-            href={s.href}
-            class="group flex h-full min-h-[340px] flex-col rounded-[32px] p-6 text-white transition-transform duration-500 hover:-translate-y-1 {sectorBg[i]}"
-          >
-            <span class="flex size-14 items-center justify-center rounded-[18px] bg-white/15 text-[28px]">
-              <i class="ph-fill {s.icon}"></i>
-            </span>
-            <span class="mt-auto block pt-10 font-display text-[24px] font-bold leading-tight">{s.heading}</span>
-            <span class="block pt-3 font-serif text-[18px] italic text-white/80">{s.text}</span>
-            <span class="mt-6 flex size-11 items-center justify-center rounded-full bg-white text-ink transition-transform duration-500 group-hover:translate-x-1">
-              <i class="ph-bold ph-arrow-right"></i>
-            </span>
-          </a>
+        <li class="flex items-center gap-2.5">
+          <span class="grid size-8 place-items-center rounded-full text-[15px] {i ? 'bg-sunsoft text-cbrown' : 'bg-sage text-moss'}"><i class="ph-fill {i ? 'ph-plant' : 'ph-users-three'}"></i></span>
+          <span class="font-serif text-[16px] italic text-ink/70 md:text-[17px]"><b class="font-display font-bold not-italic text-ink">{p.value}</b> {p.label}</span>
         </li>
       {/each}
+      {#if hectares}
+        <li class="flex items-center gap-2.5">
+          <span class="grid size-8 place-items-center rounded-full bg-claysoft text-[15px] text-clay"><i class="ph-fill ph-tree-evergreen"></i></span>
+          <span class="font-serif text-[16px] italic text-ink/70 md:text-[17px]"><b class="font-display font-bold not-italic text-ink">{hectares.value}</b> {hectares.label}</span>
+        </li>
+      {/if}
     </ul>
+
+    <!-- CTA pill -->
+    <div class="rise mt-9 inline-flex items-center gap-1.5 rounded-full border border-line bg-white p-1.5 shadow-[0_14px_34px_-14px_rgba(0,0,0,.22)]" style="animation-delay:220ms">
+      <a href={waAgri} target="_blank" rel="noopener" class="flex items-center gap-2 whitespace-nowrap rounded-full bg-cgreen py-3 pl-4 pr-5 text-[15px] font-semibold text-white transition hover:bg-moss sm:text-[17px]">
+        <i class="ph-fill ph-whatsapp-logo text-xl"></i>{$_('hero.cta')}
+      </a>
+      <a href={TEL_1_HREF} class="grid size-11 shrink-0 place-items-center rounded-full bg-cblue sm:size-12 text-xl text-white transition hover:scale-105" aria-label={$_('hero.call')} title={$_('hero.call')}>
+        <i class="ph-fill ph-phone"></i>
+      </a>
+      <a href="/produits" class="grid size-11 shrink-0 place-items-center rounded-full bg-ink sm:size-12 text-xl text-white transition hover:scale-105" aria-label={$_('hero.discover')} title={$_('hero.discover')}>
+        <i class="ph-fill ph-storefront"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- green panel: the four métiers -->
+  <div class="px-2 md:px-4">
+    <div class="rise relative overflow-hidden rounded-[36px] bg-cgreen px-4 pb-5 pt-8 sm:px-5 md:px-6 md:pb-6 md:pt-10" style="animation-delay:260ms">
+      <div class="pointer-events-none absolute -right-32 -top-40 size-[520px] rounded-full bg-moss/40 blur-3xl" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-48 -left-24 size-[460px] rounded-full bg-[#0f3d14] blur-3xl" aria-hidden="true"></div>
+      <div class="relative flex flex-wrap items-end justify-between gap-4 px-2 pb-8 text-white md:pb-10">
+        <h2 class="font-display text-[28px] font-bold leading-tight md:text-[38px]">
+          {$_('home.secteursTitlePre')}<span class="font-serif font-normal italic text-sunsoft">{$_('home.secteursTitleEm')}</span>
+        </h2>
+        <span class="hidden rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-white/85 sm:inline">{$_('labels.secteurs')}</span>
+      </div>
+      <ul class="relative grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        {#each secteurs as s, i}
+          <li use:reveal={{ delay: i * 80 }}>
+            <a href={s.href} class="group block">
+              <span class="relative z-10 -mb-5 ml-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-2.5 rounded-[26px] bg-ink py-1.5 pl-1.5 pr-5 text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,.6)]">
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[15px] font-bold text-ink">0{i + 1}</span>
+                <span class="font-display text-[16px] font-bold leading-tight md:text-[17px]">{s.heading}</span>
+              </span>
+              <span class="block overflow-hidden rounded-[28px] bg-white transition-transform duration-500 group-hover:-translate-y-1">
+                <span class="relative block aspect-[4/3] overflow-hidden">
+                  <img src="/assets/images/{s.image}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <span class="absolute bottom-3 left-3 grid size-11 place-items-center rounded-2xl text-[22px] {tints[i]}"><i class="ph-fill {s.icon}"></i></span>
+                </span>
+                <span class="flex items-end justify-between gap-3 p-5">
+                  <span class="font-serif text-[17px] italic leading-snug text-ink/70">{s.text}</span>
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-sage text-cgreen transition group-hover:bg-cgreen group-hover:text-white"><i class="ph-bold ph-arrow-up-right"></i></span>
+                </span>
+              </span>
+            </a>
+          </li>
+        {/each}
+      </ul>
+    </div>
   </div>
 </section>
 
 <!-- ═══ DEPUIS 2014 ═══ -->
 <StatsBand />
+
+<!-- ═══ 03 — POURQUOI PSA (after taramoney.com « your financial companion ») ═══ -->
+<section class="px-2 pb-6 md:px-4">
+  <div class="relative mx-auto max-w-[1400px] overflow-hidden rounded-[36px] bg-ink px-5 py-14 text-white sm:px-8 md:py-20 lg:px-14">
+    <div class="pointer-events-none absolute -right-40 top-10 size-[520px] rounded-full bg-moss/25 blur-3xl" aria-hidden="true"></div>
+    <div class="relative grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+      <div>
+        <span class="t-badge !border-white/15 !bg-white/5 !px-4 !py-1.5 !text-white">{$_('home.pourquoiKicker')}</span>
+        <h2 class="pt-6 font-display text-[36px] font-bold leading-[1.05] tracking-tight md:text-[52px] text-balance">{$_('pourquoi.title')}</h2>
+        <p class="max-w-[520px] pt-5 font-serif text-[20px] italic leading-snug text-white/75 md:text-[23px]">{$_('pourquoi.subtitle')}</p>
+
+        <ul class="grid gap-3 pt-9 sm:grid-cols-2">
+          {#each pourquoi as p, i}
+            <li class="flex items-start gap-3.5 rounded-[20px] bg-white p-4 text-ink {i === 2 ? 'sm:col-span-2' : ''}" use:reveal={{ delay: i * 80 }}>
+              <span class="grid size-11 shrink-0 place-items-center rounded-xl text-[22px] {tints[i % tints.length]}"><i class="ph-fill {p.icon}"></i></span>
+              <span>
+                <span class="block font-bold leading-tight">{p.titre}</span>
+                <span class="block pt-1 text-[14px] leading-snug text-ink/60">{p.texte}</span>
+              </span>
+            </li>
+          {/each}
+        </ul>
+
+        <ul class="flex flex-wrap gap-x-6 gap-y-3 pt-7">
+          {#each [['ph-seal-check', certifs[2]?.titre], ['ph-leaf', certifs[3]?.titre], ['ph-handshake', certifs[4]?.titre]] as [icon, label]}
+            {#if label}
+              <li class="flex items-center gap-2.5">
+                <span class="grid size-8 place-items-center rounded-full bg-moss text-[15px]"><i class="ph-fill {icon}"></i></span>
+                <span class="font-serif text-[16px] italic text-white/80">{label}</span>
+              </li>
+            {/if}
+          {/each}
+        </ul>
+
+        <p class="pt-10 text-[18px] font-bold">{$_('ctaBand.kicker')}</p>
+        <div class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white p-1.5">
+          <a href={waAgri} target="_blank" rel="noopener" class="flex items-center gap-2 whitespace-nowrap rounded-full bg-cgreen py-3 pl-4 pr-5 text-[15px] font-semibold text-white transition hover:bg-moss sm:text-[16px]">
+            <i class="ph-fill ph-whatsapp-logo text-xl"></i>WhatsApp
+          </a>
+          <a href={TEL_1_HREF} class="flex items-center gap-2 whitespace-nowrap rounded-full bg-cblue py-3 pl-4 pr-5 text-[15px] font-semibold text-white transition hover:brightness-110 sm:text-[16px]">
+            <i class="ph-fill ph-phone text-xl"></i>{$_('hero.call')}
+          </a>
+          <a href="/contact" class="hidden items-center gap-2 whitespace-nowrap rounded-full bg-sun py-3 pl-4 pr-5 text-[16px] font-semibold text-ink transition hover:brightness-105 sm:flex">
+            <i class="ph-fill ph-envelope-simple text-xl"></i>Email
+          </a>
+        </div>
+      </div>
+
+      <!-- round photo in a ring, floating channel icons -->
+      <div class="relative mx-auto aspect-square w-full max-w-[460px]" aria-hidden="true">
+        <div class="absolute inset-0 rounded-full border-2 border-moss/70"></div>
+        <div class="absolute inset-[9%] overflow-hidden rounded-full bg-cgreen">
+          <img src="/assets/images/psa/photos/equipe-psa.jpg" alt="" loading="lazy" class="h-full w-full object-cover object-[50%_35%]" />
+        </div>
+        <span class="hero-float absolute right-[6%] top-[4%] grid size-16 place-items-center rounded-full bg-[#25D366] text-[34px] text-white shadow-xl"><i class="ph-fill ph-whatsapp-logo"></i></span>
+        <span class="hero-float absolute -left-[2%] top-[46%] grid size-20 place-items-center rounded-full bg-sun text-[40px] text-ink shadow-xl" style="animation-delay:-2.3s"><i class="ph-fill ph-plant"></i></span>
+        <span class="hero-float absolute bottom-[4%] right-[10%] grid size-[72px] place-items-center rounded-full bg-cblue text-[34px] text-white shadow-xl" style="animation-delay:-4.6s"><i class="ph-fill ph-phone"></i></span>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ═══ 02 — PRODUITS & SERVICES (bento) ═══ -->
 <section class="s-pad">
@@ -211,24 +252,6 @@
 
 <!-- ═══ CALENDRIER — ce mois-ci ═══ -->
 <CalendarTeaser />
-
-<!-- ═══ 03 — POURQUOI PSA ═══ -->
-<section class="s-pad">
-  <div class="container">
-    <SectionHead label={$_('home.pourquoiKicker')} title={$_('pourquoi.title')} intro={$_('pourquoi.subtitle')} />
-    <ul class="grid gap-4 pt-14 sm:grid-cols-2 lg:grid-cols-3">
-      {#each pourquoi as p, i}
-        <li class="card flex flex-col p-7" use:reveal={{ delay: i * 80 }}>
-          <span class="flex size-14 items-center justify-center rounded-[18px] text-[26px] {tints[i % tints.length]}">
-            <i class="ph-fill {p.icon}"></i>
-          </span>
-          <span class="t-h4 block pt-8">{p.titre}</span>
-          <span class="block pt-3 text-mute">{p.texte}</span>
-        </li>
-      {/each}
-    </ul>
-  </div>
-</section>
 
 <!-- ═══ 04 — DÉMARCHE ═══ -->
 <section id="demarche" class="scroll-mt-24 bg-paper pb-8">

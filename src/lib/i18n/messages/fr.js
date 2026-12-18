@@ -198,6 +198,7 @@ export default {
     badge1: 'Activité semencière certifiée',
     badge2: 'Agriculture biologique',
     tagline: "L'assurance d'une réussite agricole et rurale, du semis à la récolte.",
+    call: 'Appeler PSA',
     cta: 'Commander sur WhatsApp'
   },
 

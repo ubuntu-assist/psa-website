@@ -11,8 +11,8 @@ const img = (p) => 'file://' + root + 'static/assets/images/' + p;
 const OUT = root + 'static/og/';
 
 const CARDS = [
-  { key: 'default', kicker: 'Dschang · Ouest-Cameroun — depuis 2014', title: "Pépinière Semences d'Avenir", em: '(PSA)', sub: "L'assurance d'une réussite agricole et rurale, du semis à la récolte.", photo: 'psa/photos/hero-farmer-1200.jpg' },
-  { key: 'home', kicker: 'Dschang · Ouest-Cameroun — depuis 2014', title: "Pépinière Semences d'Avenir", em: '(PSA)', sub: "L'assurance d'une réussite agricole et rurale, du semis à la récolte.", photo: 'psa/photos/hero-farmer-1200.jpg' },
+  { key: 'default', kicker: 'Agriculture · Santé · Formation — depuis 2014', title: "Pépinière Semences d'Avenir", em: '(PSA)', sub: "L'assurance d'une réussite agricole et rurale, du semis à la récolte.", photo: 'psa/photos/hero-farmer-1200.jpg' },
+  { key: 'home', kicker: 'Agriculture · Santé · Formation — depuis 2014', title: "Pépinière Semences d'Avenir", em: '(PSA)', sub: "L'assurance d'une réussite agricole et rurale, du semis à la récolte.", photo: 'psa/photos/hero-farmer-1200.jpg' },
   { key: 'produits', kicker: '7 catégories', title: 'Produits &', em: 'Services', sub: 'Plants, semences, intrants écologiques, santé au naturel, formations et prestations.', photo: 'psa/stock/secteur-agriculture.jpg' },
   { key: 'calendrier', kicker: 'Ouest-Cameroun', title: 'Calendrier', em: 'des semis', sub: 'Que semer, planter et récolter chaque mois.', photo: 'psa/stock/catalogue-agri.jpg' },
   { key: 'alimentation-sante', kicker: 'Plan Santé Assurée', title: 'Alimentation &', em: 'santé naturelle', sub: 'Tisanes, miel, CHARVAS, naturopathie et équipements.', photo: 'home_one_contact_img.jpg' },
@@ -26,40 +26,70 @@ const CARDS = [
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// Card design follows the site's hero (after taramoney.com): inset paper frame, PSA pill,
+// bold headline with a Georgia-italic accent, proof chips, CTA pill, and a deep-green panel
+// holding the photo with a dark location pill and a floating « Agriculture biologique » chip.
 const html = (c) => `<!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=block" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
 <style>
   *{margin:0;box-sizing:border-box}
-  body{width:1200px;height:630px;background:#FAF9F7;font-family:Figtree,sans-serif;color:#1A1A1A;overflow:hidden;position:relative}
-  .grid{display:none;position:absolute;inset:0;background-image:linear-gradient(to right,rgba(10,36,18,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(10,36,18,.07) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 0% 0%,#000 30%,transparent 80%)}
-  .text{position:absolute;left:64px;top:56px;bottom:56px;width:600px;display:flex;flex-direction:column}
-  .brand{display:flex;align-items:center;gap:14px;font-weight:700;font-size:24px}
-  .brand img{width:56px;height:56px}
-  .kicker{margin-top:auto;align-self:flex-start;border:1px solid #EAEAEA;background:#fff;border-radius:999px;padding:6px 18px;font-weight:600;font-size:19px;color:#1A1A1A}
-  h1{margin-top:22px;font-weight:700;font-size:${'$'}{SIZE}px;line-height:1.02;letter-spacing:-2px}
-  h1 em{color:#1B8A3D;font-style:normal}
-  p{margin-top:22px;font-family:Georgia,serif;font-style:italic;font-size:26px;line-height:1.35;color:#1A1A1A;max-width:540px}
-  .url{margin-top:28px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}
-  .bar{display:flex}.bar i{display:block;height:6px;border-radius:3px}
-  .photo{position:absolute;right:56px;top:56px;bottom:56px;width:440px;border-radius:36px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(10,36,18,.5)}
-  .photo img{width:100%;height:100%;object-fit:cover}
-  .sun{position:absolute;right:420px;bottom:40px;width:120px;height:120px;border-radius:60px;background:#FDC500;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 40px -20px rgba(10,36,18,.5)}
-  .sun img{width:76px}
+  body{width:1200px;height:630px;background:#EDEAE4;font-family:Figtree,sans-serif;color:#1A1A1A;overflow:hidden;position:relative}
+  .frame{position:absolute;inset:14px;border-radius:34px;background:#FAF9F7;border:1px solid #E4E1DB;overflow:hidden}
+  .glow{position:absolute;border-radius:50%;filter:blur(70px)}
+  .text{position:absolute;left:54px;top:44px;bottom:46px;width:610px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:21px}
+  .brand img{width:46px;height:46px}
+  .badge{margin-top:auto;align-self:flex-start;display:flex;align-items:center;gap:10px;border:1px solid #EAEAEA;background:#fff;border-radius:999px;padding:5px 16px 5px 5px;font-weight:600;font-size:18px}
+  .badge b{background:#1B8A3D;color:#fff;border-radius:999px;padding:4px 11px;font-size:15px}
+  h1{margin-top:20px;font-weight:800;font-size:${'$'}{SIZE}px;line-height:1.02;letter-spacing:-0.035em}
+  h1 em{font-family:Georgia,serif;font-weight:400;font-style:italic;color:#1B8A3D;letter-spacing:-0.02em}
+  p{margin-top:16px;font-size:23px;line-height:1.38;color:rgba(26,26,26,.62);max-width:560px}
+  .chips{margin-top:20px;padding-top:16px;border-top:1px solid #EAEAEA;display:flex;gap:22px}
+  .chip{display:flex;align-items:center;gap:9px;font-family:Georgia,serif;font-style:italic;font-size:18px;color:rgba(26,26,26,.72)}
+  .chip i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-style:normal}
+  .cta{margin-top:22px;align-self:flex-start;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #EAEAEA;border-radius:999px;padding:6px;box-shadow:0 14px 30px -16px rgba(0,0,0,.25)}
+  .cta span{display:flex;align-items:center;gap:8px;background:#1B5E20;color:#fff;border-radius:999px;padding:11px 18px 11px 14px;font-weight:600;font-size:17px}
+  .cta .r{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:19px}
+  .panel{position:absolute;right:14px;top:14px;bottom:14px;width:470px;border-radius:28px;background:#1B5E20;overflow:hidden}
+  .card{position:absolute;left:30px;right:30px;top:64px;bottom:30px;border-radius:26px;overflow:hidden;background:#fff}
+  .card img{width:100%;height:100%;object-fit:cover}
+  .pill{position:absolute;left:44px;top:36px;z-index:2;display:flex;align-items:center;gap:10px;background:#1A1A1A;color:#fff;border-radius:999px;padding:6px 20px 6px 6px;font-weight:700;font-size:18px;box-shadow:0 12px 26px -10px rgba(0,0,0,.6)}
+  .pill i{width:36px;height:36px;border-radius:50%;background:#fff;color:#1B5E20;display:grid;place-items:center;font-size:18px}
+  .float{position:absolute;left:54px;bottom:54px;z-index:2;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);border-radius:18px;padding:9px 18px 9px 9px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45)}
+  .float i{width:42px;height:42px;border-radius:12px;background:#EAF5EC;color:#1B8A3D;display:grid;place-items:center;font-size:23px}
+  .float b{display:block;font-size:16px}.float small{font-size:13px;color:#6B6B6B}
 </style></head><body>
-<div class="grid"></div>
-<div class="text">
-  <div class="brand"><img src="${'file://' + root}static/favicon.svg">Pépinière Semences d'Avenir</div>
-  <div class="kicker">${esc(c.kicker)}</div>
-  <h1>${esc(c.title)} <em>${esc(c.em)}</em></h1>
-  <p>${esc(c.sub)}</p>
-  <div class="url"><span class="bar"><i style="width:30px;background:#0F2E1F"></i><i style="width:18px;background:#1B8A3D"></i><i style="width:12px;background:#FDC500"></i></span>www.psa.com</div>
+<div class="frame">
+  <div class="glow" style="width:420px;height:420px;left:-160px;top:120px;background:#EAF5EC"></div>
+  <div class="glow" style="width:360px;height:360px;left:260px;top:-200px;background:#FFF3C4"></div>
+  <div class="text">
+    <div class="brand"><img src="${img('logo.png')}">Pépinière Semences d'Avenir</div>
+    <div class="badge"><b>PSA</b>${esc(c.kicker)}</div>
+    <h1>${esc(c.title)} <em>${esc(c.em)}</em></h1>
+    <p>${esc(c.sub)}</p>
+    <div class="chips">
+      <div class="chip"><i class="ph-fill ph-seal-check" style="background:#EAF5EC;color:#1B8A3D"></i>Certifié MINADER</div>
+      <div class="chip"><i class="ph-fill ph-users-three" style="background:#FFF3C4;color:#4C1400"></i>≈ 10 000 clients</div>
+    </div>
+    <div class="cta">
+      <span><i class="ph-fill ph-whatsapp-logo" style="font-size:20px"></i>Commander sur WhatsApp</span>
+      <i class="r ph-fill ph-phone" style="background:#0D47A1"></i>
+      <i class="r ph-fill ph-storefront" style="background:#1A1A1A"></i>
+    </div>
+  </div>
 </div>
-<div class="photo"><img src="${img(c.photo)}"></div>
-<div class="sun"><img src="${img('logo.png')}"></div>
+<div class="panel">
+  <div class="glow" style="width:380px;height:380px;right:-140px;top:-160px;background:rgba(27,138,61,.55)"></div>
+  <div class="glow" style="width:360px;height:360px;left:-120px;bottom:-180px;background:#0F3D14"></div>
+  <div class="pill"><i class="ph-fill ph-map-pin"></i>Dschang · Ouest-Cameroun</div>
+  <div class="card"><img src="${img(c.photo)}"></div>
+  <div class="float"><i class="ph-fill ph-plant"></i><span><b>Agriculture biologique</b><small>Plants · semences · intrants</small></span></div>
+</div>
 </body></html>`;
 
 // title size: shrink long titles so they fit two lines
-const sizeFor = (c) => ((c.title + c.em).length > 30 ? 62 : (c.title + c.em).length > 20 ? 76 : 88);
+const sizeFor = (c) => ((c.title + c.em).length > 28 ? 56 : (c.title + c.em).length > 20 ? 66 : 76);
 
 const chrome = spawn(process.env.CHROME || 'google-chrome', [
   '--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--allow-file-access-from-files',
@@ -83,7 +113,7 @@ for (const c of CARDS) {
   const file = root + 'node_modules/.cache/og-' + c.key + '.html';
   writeFileSync(file, html(c).replace('${SIZE}', String(sizeFor(c))));
   await send('Page.navigate', { url: 'file://' + file });
-  await sleep(1800); // fonts + images
+  await sleep(2200); // fonts, icons + images
   await send('Runtime.evaluate', { expression: 'document.fonts.ready', awaitPromise: true });
   const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 86 });
   writeFileSync(OUT + c.key + '.jpg', Buffer.from(shot.result.data, 'base64'));
