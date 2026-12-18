@@ -12,14 +12,14 @@ import { Resend } from 'resend';
 import { env } from '$env/dynamic/private';
 import { TEL_1, TEL_2, EMAIL as PSA_EMAIL, NIU, RC, LINKS } from '$lib/psa/data.js';
 
-const DEFAULT_TO = 'contact@psa.com';
+const DEFAULT_TO = 'contact@groupe-psa.tech';
 
 /** Resolved configuration; `null` client when no API key is set. */
 export function config() {
   return {
     client: env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null,
-    // psa.com must be verified in Resend (Domains) for this sender to work
-    from: env.RESEND_FROM || "Pépinière Semences d'Avenir <contact@psa.com>",
+    // groupe-psa.tech must be verified in Resend (Domains) for this sender to work
+    from: env.RESEND_FROM || "Pépinière Semences d'Avenir <contact@groupe-psa.tech>",
     to: (env.RESEND_TO || DEFAULT_TO)
       .split(',')
       .map((s) => s.trim())
@@ -72,15 +72,15 @@ const C = {
   line: '#E6DFD2',
   sage: '#DDE7D3'
 };
-const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
-const SANS = "Manrope, 'Helvetica Neue', Helvetica, Arial, sans-serif";
-const MONO = "'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace";
+// same type as the site: Figtree for text and titles, Georgia italic for accents
+const SERIF = "Georgia, 'Times New Roman', serif";
+const SANS = "Figtree, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 /* ───────────────────────── building blocks ───────────────────────── */
 
 /** small uppercase label */
 const label = (/** @type {string} */ t, color = C.moss) =>
-  `<p class="t-label" style="margin:0 0 10px;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:1.6px;text-transform:uppercase;color:${color}">${esc(t)}</p>`;
+  `<p class="t-label" style="margin:0 0 10px;font-family:${SANS};font-weight:600;font-size:13px;line-height:16px;color:${color}">${esc(t)}</p>`;
 
 /**
  * Bulletproof button (VML for Outlook desktop, table cell elsewhere).
@@ -100,7 +100,7 @@ export function details(rows) {
     .filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '')
     .map(
       ([k, v], i) =>
-        `<tr><td class="t-muted" style="padding:12px 0;${i ? `border-top:1px solid ${C.line};` : ''}width:38%;vertical-align:top;font-family:${MONO};font-size:11px;line-height:18px;letter-spacing:1px;text-transform:uppercase;color:${C.muted}">${esc(k)}</td><td class="t-ink" style="padding:12px 0;${i ? `border-top:1px solid ${C.line};` : ''}vertical-align:top;font-family:${SANS};font-size:15px;line-height:22px;color:${C.ink};word-break:break-word">${para(v)}</td></tr>`
+        `<tr><td class="t-muted" style="padding:12px 0;${i ? `border-top:1px solid ${C.line};` : ''}width:38%;vertical-align:top;font-family:${SANS};font-weight:600;font-size:13px;line-height:18px;color:${C.muted}">${esc(k)}</td><td class="t-ink" style="padding:12px 0;${i ? `border-top:1px solid ${C.line};` : ''}vertical-align:top;font-family:${SANS};font-size:15px;line-height:22px;color:${C.ink};word-break:break-word">${para(v)}</td></tr>`
     )
     .join('');
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="card" style="border-collapse:separate;background:${C.paper};border:1px solid ${C.line};border-radius:18px"><tr><td style="padding:8px 24px">
@@ -172,7 +172,7 @@ export function layout(p) {
 <meta name="supported-color-schemes" content="light dark">
 <title>${esc(p.title)}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Manrope:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   body{margin:0;padding:0;width:100%!important;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
   table{border-collapse:collapse}
@@ -217,10 +217,10 @@ export function layout(p) {
       <td style="vertical-align:middle">
         <a href="${esc(home)}" style="text-decoration:none">
           ${logo ? `<img src="${logo}" width="44" height="44" alt="PSA" style="display:inline-block;vertical-align:middle;width:44px;height:44px;border-radius:22px;background:${C.paper}">` : ''}
-          <span class="t-ink" style="display:inline-block;vertical-align:middle;white-space:nowrap;padding-left:${logo ? 10 : 0}px;font-family:${SERIF};font-size:17px;line-height:20px;color:${C.ink}">Pépinière Semences d'Avenir</span>
+          <span class="t-ink" style="display:inline-block;vertical-align:middle;white-space:nowrap;padding-left:${logo ? 10 : 0}px;font-family:${SANS};font-weight:700;font-size:17px;line-height:20px;color:${C.ink}">Pépinière Semences d'Avenir</span>
         </a>
       </td>
-      <td align="right" class="t-muted hide-sm" style="vertical-align:middle;font-family:${MONO};font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:${C.muted}">Dschang · CM</td>
+      <td align="right" class="t-muted hide-sm" style="vertical-align:middle;font-family:${SANS};font-weight:600;font-size:13px;color:${C.muted}">Dschang · CM</td>
     </tr></table>
   </td></tr>
 
@@ -235,7 +235,7 @@ export function layout(p) {
           <td style="width:10px;height:4px;line-height:4px;font-size:0;background:${C.sun};border-radius:0 2px 2px 0">&nbsp;</td>
         </tr></table>
         ${label(p.kicker)}
-        <h1 class="h1" style="margin:6px 0 0;font-family:${SERIF};font-weight:400;font-size:42px;line-height:46px;letter-spacing:-0.8px;color:${C.ink}">${esc(p.title)}${p.titleEm ? ` <em style="font-style:italic;color:${C.moss}">${esc(p.titleEm)}</em>` : ''}</h1>
+        <h1 class="h1" style="margin:6px 0 0;font-family:${SANS};font-weight:700;font-size:38px;line-height:44px;letter-spacing:-0.8px;color:${C.ink}">${esc(p.title)}${p.titleEm ? ` <em style="font-style:italic;color:${C.moss}">${esc(p.titleEm)}</em>` : ''}</h1>
         ${p.intro ? `<p class="t-ink" style="margin:20px 0 0;font-family:${SANS};font-size:16px;line-height:26px;color:${C.ink}">${p.intro}</p>` : ''}
       </td></tr>
       <tr><td class="px" style="padding:4px 44px 44px">${p.body}</td></tr>
@@ -390,13 +390,13 @@ const firstName = (/** @type {string} */ n) => n.trim().split(/\s+/)[0];
 
 /**
  * Contact form → internal notification + visitor acknowledgement.
- * @param {{ nom: string, email: string, tel?: string, message: string }} d
+ * @param {{ nom: string, email: string, tel?: string, sujet?: string, profil?: string, ville?: string, pref?: string, message: string }} d
  * @param {'fr'|'en'} l @param {string} site
  */
 export function contactEmails(d, l, site) {
   const c = copy[l].contact;
   const internal = {
-    subject: `✉️ Nouveau message — ${d.nom}`,
+    subject: `✉️ Nouveau message — ${d.nom}${d.sujet ? ' · ' + d.sujet : ''}`,
     html: layout({
       lang: 'fr',
       site,
@@ -406,8 +406,12 @@ export function contactEmails(d, l, site) {
       intro: `vous a écrit depuis le site${l === 'en' ? ' <b>(en anglais)</b>' : ''}. Répondez directement à cet email.`,
       body:
         details([
+          ['Objet', d.sujet],
+          ['Profil', d.profil],
           ['Email', d.email],
           ['Téléphone', d.tel],
+          ['Ville', d.ville],
+          ['Recontacter par', d.pref],
           ['Langue', l === 'en' ? 'Anglais' : 'Français']
         ]) +
         quote('Message', d.message) +

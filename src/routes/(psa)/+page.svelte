@@ -3,24 +3,21 @@
   import Seo from '$lib/psa/Seo.svelte';
   import CalendarTeaser from '$lib/psa/CalendarTeaser.svelte';
   import { getPosts } from '$lib/content.js';
+  import SectionHead from '$lib/psa/SectionHead.svelte';
   import HowItWorks from '$lib/psa/HowItWorks.svelte';
-  import Faq from '$lib/psa/Faq.svelte';
   import CtaBand from '$lib/psa/CtaBand.svelte';
   import StageCta from '$lib/psa/StageCta.svelte';
   import PartnersRibbon from '$lib/psa/PartnersRibbon.svelte';
   import Testimonials from '$lib/psa/Testimonials.svelte';
   import PostCard from '$lib/psa/PostCard.svelte';
   import StatsBand from '$lib/psa/StatsBand.svelte';
-  import ScanSection from '$lib/psa/ScanSection.svelte';
   import { reveal } from '$lib/psa/reveal.js';
   import { onMount } from 'svelte';
-  import { reducedMotion, magnetic } from '$lib/psa/motion.js';
-  import Topography from '$lib/psa/Topography.svelte';
+  import { reducedMotion } from '$lib/psa/motion.js';
   import {
     secteurs as secteursCfg,
     categories as catCfg,
     glyph,
-    certifsIcons,
     pourquoiIcons,
     waAgri
   } from '$lib/psa/data.js';
@@ -31,9 +28,8 @@
   const secteurs = $derived(arr('secteurs.items').map((t, i) => ({ ...secteursCfg[i], ...t })));
   const categories = $derived(arr('categories').map((t, i) => ({ ...catCfg[i], ...t })));
   const pourquoi = $derived(arr('pourquoi.items').map((t, i) => ({ icon: pourquoiIcons[i], ...t })));
-  const certifs = $derived(arr('certifs').map((t, i) => ({ icon: certifsIcons[i], ...t })));
-  const stats = $derived(/** @type {{value:string,label:string}[]} */ (arr('stats.items')));
   const posts = $derived(getPosts($locale));
+  const proof = $derived(arr('footer.stats').slice(1, 3));
 
   // Hero image expansion (after codrops/ImageExpansionTypography): the rounded photo
   // panel grows past the container margins to full bleed during the first ~450px of scroll.
@@ -60,7 +56,8 @@
   });
   const ease = (/** @type {number} */ t) => 1 - Math.pow(1 - t, 3);
 
-  let openSector = $state(0);
+  const sectorBg = ['bg-cgreen', 'bg-cbrown', 'bg-cblue', 'bg-ink'];
+  const tints = ['bg-sage text-cgreen', 'bg-sunsoft text-cbrown', 'bg-claysoft text-clay', 'bg-[#E3ECFA] text-cblue'];
 
   // bento layout for the 7 categories (4-col grid, 3 rows on desktop)
   const bento = [
@@ -77,33 +74,53 @@
 <Seo title={$_('meta.homeTitle')} description={$_('meta.homeDesc')} image="/og/home.jpg" />
 
 <!-- ═══ HERO ═══ -->
-<section class="grain pat-field overflow-hidden bg-cream">
-  <div class="container relative z-10 pt-10 md:pt-14">
-    <div class="rise flex flex-wrap items-center justify-start gap-4">
-      <ul class="flex flex-wrap gap-2 text-xs font-bold">
-        <li class="flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper px-3 py-1.5">
-          <i class="ph-fill ph-seal-check text-moss"></i>{$_('hero.badge1')}
-        </li>
-        <li class="flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper px-3 py-1.5">
-          <i class="ph-fill ph-leaf text-moss"></i>{$_('hero.badge2')}
-        </li>
-      </ul>
-    </div>
+<section class="bg-paper">
+  <div class="container flex flex-col items-center pt-12 text-center md:pt-20">
+    <p class="t-badge rise"><b>PSA</b>{$_('hero.badge1')}</p>
 
     <h1
-      class="t-display rise pt-8 text-[48px] sm:text-[72px] md:text-[96px] lg:text-[120px] xl:text-[140px] xxl:text-[156px]"
+      class="t-display rise max-w-[16ch] pt-7 text-[44px] sm:text-[60px] md:text-[72px] lg:text-[84px] text-balance"
       style="animation-delay:80ms"
     >
       {$_('hero.name')}
-      <span class="t-em text-moss">{$_('hero.short')}</span>
     </h1>
 
-    <!-- visual -->
+    <p class="t-sub rise max-w-[720px] pt-6 text-balance" style="animation-delay:140ms">{$_('hero.tagline')}</p>
+
+    <ul class="rise -mx-4 flex max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pt-7 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:flex-wrap sm:justify-center sm:px-0" style="animation-delay:180ms">
+      {#each secteurs as s}
+        <li class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-white px-3.5 py-1.5 text-[15px] font-medium">
+          <i class="ph-fill {s.icon} text-moss"></i>{s.heading}
+        </li>
+      {/each}
+    </ul>
+
+    <div class="rise flex flex-wrap justify-center gap-3 pt-9" style="animation-delay:220ms">
+      <a href={waAgri} target="_blank" rel="noopener" class="btn-primary">
+        <i class="ph-fill ph-whatsapp-logo text-lg"></i>{$_('hero.cta')}
+      </a>
+      <a href="/produits" class="btn-ghost">
+        {$_('hero.discover')}<i class="ph-bold ph-arrow-right"></i>
+      </a>
+    </div>
+
+    <!-- proof line: real figures already published on the site -->
+    <ul class="rise flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-7 text-[15px] text-mute" style="animation-delay:240ms">
+      {#each proof as p, i}
+        {#if i}<li aria-hidden="true" class="text-ink/20">•</li>{/if}
+        <li><b class="font-semibold text-ink">{p.value}</b> {p.label}</li>
+      {/each}
+      <li aria-hidden="true" class="text-ink/20">•</li>
+      <li class="flex items-center gap-1.5"><i class="ph-fill ph-seal-check text-moss"></i><b class="font-semibold text-ink">{$_('footer.minader')}</b></li>
+    </ul>
+  </div>
+
+  <div class="container pb-4 pt-12 md:pt-16">
     <div
       bind:this={heroVisual}
-      class="rise relative mt-10 h-[380px] overflow-hidden rounded-[32px] bg-forest sm:h-[460px] md:mt-14 md:h-[560px] md:rounded-[48px]"
-      style="animation-delay:180ms; {heroP
-        ? `margin-inline:${(-gutter * ease(heroP)).toFixed(1)}px; border-radius:${(48 * (1 - ease(heroP))).toFixed(1)}px`
+      class="rise relative h-[360px] overflow-hidden rounded-[32px] bg-forest sm:h-[460px] md:h-[600px]"
+      style="animation-delay:260ms; {heroP
+        ? `margin-inline:${(-gutter * ease(heroP)).toFixed(1)}px; border-radius:${(32 * (1 - ease(heroP) * 0.6)).toFixed(1)}px`
         : ''}"
     >
       <!-- Photo : Richard Nyoni / Unsplash (Unsplash License) -->
@@ -115,140 +132,32 @@
         fetchpriority="high"
         class="absolute inset-0 h-full w-full object-cover object-[30%_40%]"
       />
-      <div
-        class="absolute inset-0 bg-gradient-to-t from-forest/70 via-forest/10 to-transparent md:bg-gradient-to-l md:from-forest/55 md:via-transparent"
-        aria-hidden="true"
-      ></div>
-
-      <!-- floating cards -->
-      <div class="absolute bottom-4 left-4 hidden rounded-[20px] bg-paper/95 px-5 py-4 backdrop-blur sm:block md:bottom-8 md:left-8">
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-ink/50">{$_('stats.since')}</p>
-        <p class="font-display text-4xl leading-none text-forest">{$_('stats.year')}</p>
-      </div>
-      {#if stats[3]}
-        <div
-          class="absolute bottom-6 right-4 hidden items-center gap-3 rounded-full bg-paper/95 py-2 pl-2 pr-5 backdrop-blur sm:flex md:bottom-10 md:right-8"
-        >
-          <span class="flex size-10 items-center justify-center rounded-full bg-moss text-paper"><i class="ph-fill ph-users-three"></i></span>
-          <span>
-            <span class="block font-display text-xl leading-none">{stats[3].value}</span>
-            <span class="block text-xs text-ink/60">{stats[3].label}</span>
-          </span>
-        </div>
-      {/if}
-      {#if stats[1]}
-        <div
-          class="absolute right-4 top-4 hidden items-center gap-3 rounded-full bg-paper/95 py-2 pl-2 pr-5 backdrop-blur md:right-8 md:top-8 md:flex"
-        >
-          <span class="flex size-10 items-center justify-center rounded-full bg-sun text-ink"><i class="ph-fill ph-plant"></i></span>
-          <span>
-            <span class="block font-display text-xl leading-none">{stats[1].value}</span>
-            <span class="block text-xs text-ink/60">{stats[1].label}</span>
-          </span>
-        </div>
-      {/if}
-    </div>
-
-    <!-- slogan, under the photo -->
-    <div class="grid grid-cols-12 items-end gap-y-8 lg:gap-x-8 py-14 md:py-20">
-      <p
-        class="t-display rise col-span-12 text-[34px] sm:text-[44px] lg:col-span-8 lg:text-[56px] xl:text-[64px]"
-        style="animation-delay:260ms; line-height:1.05"
-      >
-        <span class="t-em">«&nbsp;{$_('hero.tagline')}&nbsp;»</span>
+      <p class="absolute bottom-5 left-5 flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-[15px] font-semibold backdrop-blur md:bottom-8 md:left-8">
+        <i class="ph-fill ph-map-pin text-moss"></i>{$_('hero.badge2')}
       </p>
-      <div class="rise col-span-12 flex flex-wrap gap-3 lg:col-span-4 lg:justify-end" style="animation-delay:340ms">
-        <a href={waAgri} target="_blank" rel="noopener" class="btn-primary" use:magnetic>
-          <i class="ph-fill ph-whatsapp-logo text-lg"></i>{$_('hero.cta')}
-        </a>
-        <a href="/produits" class="btn-ghost" use:magnetic>
-          {$_('hero.discover')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span>
-        </a>
-      </div>
     </div>
   </div>
 </section>
 
-<!-- ═══ MARQUEE ═══ -->
-<div class="overflow-hidden border-y border-ink/10 bg-forest py-5 text-paper" aria-hidden="true">
-  <div class="marquee-track flex w-max">
-    {#each [0, 1] as _k}
-      <ul class="flex shrink-0 items-center">
-        {#each categories as c}
-          <li class="flex items-center gap-8 px-4 font-display text-2xl italic md:text-3xl">
-            {c.titre}<i class="ph-fill ph-asterisk text-xl not-italic text-sun"></i>
-          </li>
-        {/each}
-      </ul>
-    {/each}
-  </div>
-</div>
-
 <!-- ═══ 01 — SECTEURS ═══ -->
-<section class="s-pad glow-corners-green">
+<section class="s-pad">
   <div class="container">
-    <div class="grid grid-cols-12 items-end gap-y-8 lg:gap-x-8" use:reveal>
-      <div class="col-span-12 lg:col-span-8">
-        <h2 class="t-h2">
-          {$_('home.secteursTitlePre')}<span class="t-em text-moss">{$_('home.secteursTitleEm')}</span>
-        </h2>
-      </div>
-    </div>
+    <SectionHead label={$_('labels.secteurs')} title={$_('home.secteursTitlePre') + $_('home.secteursTitleEm')} />
 
-    <!-- expanding panels (codrops « Expanding Cards »): hover / focus widens one sector on
-         desktop; on touch the first tap opens a panel, the second follows its link -->
-    <ul class="flex flex-col gap-3 pt-14 lg:h-[560px] lg:flex-row" use:reveal>
+    <ul class="grid gap-4 pt-14 sm:grid-cols-2 lg:grid-cols-4">
       {#each secteurs as s, i}
-        {@const on = openSector === i}
-        <li
-          class="group relative overflow-hidden rounded-[28px] bg-forest transition-[flex-grow,height] duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] lg:h-auto {on
-            ? 'h-[400px] lg:flex-[3.4]'
-            : 'h-[96px] lg:flex-[1]'}"
-          onpointerenter={(e) => e.pointerType === 'mouse' && (openSector = i)}
-        >
+        <li use:reveal={{ delay: i * 80 }}>
           <a
             href={s.href}
-            class="absolute inset-0 block text-paper"
-            aria-expanded={on}
-            onfocus={(e) => e.currentTarget.matches(':focus-visible') && (openSector = i)}
-            onclick={(e) => {
-              if (!on) {
-                e.preventDefault();
-                openSector = i;
-              }
-            }}
+            class="group flex h-full min-h-[340px] flex-col rounded-[32px] p-6 text-white transition-transform duration-500 hover:-translate-y-1 {sectorBg[i]}"
           >
-            <img
-              src="/assets/images/{s.image}"
-              alt=""
-              loading="lazy"
-              class="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 {on ? 'scale-100' : 'scale-110'}"
-            />
-            <span class="absolute inset-0 bg-gradient-to-t from-forest via-forest/50 transition-opacity duration-700 {on ? 'to-transparent' : 'to-forest/40'}"></span>
-
-            <span class="absolute left-4 top-4 rounded-full bg-paper/90 px-2.5 py-1 font-display text-sm text-ink backdrop-blur max-lg:top-1/2 max-lg:-translate-y-1/2 {on ? 'max-lg:top-4 max-lg:translate-y-0' : ''}">0{i + 1}</span>
-
-            <!-- collapsed label: horizontal on mobile, vertical on desktop -->
-            <span
-              class="absolute flex items-center gap-2 font-display text-xl transition-opacity duration-300 max-lg:left-16 max-lg:top-1/2 max-lg:-translate-y-1/2 lg:bottom-6 lg:left-1/2 lg:-translate-x-1/2 lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-2xl {on
-                ? 'opacity-0'
-                : 'opacity-100 delay-300'}"
-              aria-hidden={on}
-            >
-              <i class="ph-bold {s.icon} text-sun lg:rotate-90"></i>{s.heading}
+            <span class="flex size-14 items-center justify-center rounded-[18px] bg-white/15 text-[28px]">
+              <i class="ph-fill {s.icon}"></i>
             </span>
-
-            <!-- expanded content -->
-            <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-6 transition-[opacity,translate] duration-500 md:p-8 {on
-                ? 'translate-y-0 opacity-100 delay-300'
-                : 'pointer-events-none translate-y-4 opacity-0'}">
-              <span class="block max-w-[440px]">
-                <span class="t-h3 flex items-start gap-2"><i class="ph-bold {s.icon} mt-1.5 text-xl text-sun"></i>{s.heading}</span>
-                <span class="block pt-3 text-sm text-paper/80 md:text-base">{s.text}</span>
-              </span>
-              <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-sun text-ink transition-transform duration-500 group-hover:-rotate-45">
-                <i class="ph-bold ph-arrow-right"></i>
-              </span>
+            <span class="mt-auto block pt-10 font-display text-[24px] font-bold leading-tight">{s.heading}</span>
+            <span class="block pt-3 font-serif text-[18px] italic text-white/80">{s.text}</span>
+            <span class="mt-6 flex size-11 items-center justify-center rounded-full bg-white text-ink transition-transform duration-500 group-hover:translate-x-1">
+              <i class="ph-bold ph-arrow-right"></i>
             </span>
           </a>
         </li>
@@ -261,47 +170,36 @@
 <StatsBand />
 
 <!-- ═══ 02 — PRODUITS & SERVICES (bento) ═══ -->
-<section class="s-pad pat-paper bg-cream">
+<section class="s-pad">
   <div class="container">
-    <div class="flex flex-wrap items-end justify-between gap-6" use:reveal>
-      <div>
-        <h2 class="t-h2">
-          {$_('home.produitsTitlePre')}<span class="t-em text-moss">{$_('home.produitsTitleEm')}</span>
-        </h2>
-      </div>
-      <a href="/produits" class="btn-ghost">{$_('common.seeAll')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></a>
-    </div>
+    <SectionHead label={$_('labels.produits')} title={$_('home.produitsTitlePre') + $_('home.produitsTitleEm')}>
+      <a href="/produits" class="btn-ghost">{$_('common.seeAll')}<i class="ph-bold ph-arrow-right"></i></a>
+    </SectionHead>
 
-    <div class="grid gap-4 pt-14 sm:grid-cols-2 lg:auto-rows-[280px] lg:grid-cols-4">
+    <div class="grid gap-4 pt-14 sm:grid-cols-2 lg:auto-rows-[300px] lg:grid-cols-4">
       {#each categories as c, i}
+        {@const white = c.tone === 'bg-cream'}
         <a
           href="/produits#{c.slug}"
           use:reveal={{ delay: (i % 4) * 70 }}
-          class="group relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] {c.tone} lg:min-h-0 {bento[i]}"
+          class="group flex min-h-[320px] flex-col gap-2 overflow-hidden rounded-[32px] p-3 lg:min-h-0 {white ? 'border border-line bg-white' : c.tone} {bento[i]}"
         >
-          {#if c.image && c.fit === 'cover'}
-            <img src="/assets/images/{c.image}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-            <div class="absolute inset-0 bg-gradient-to-t from-forest/90 via-forest/30 to-transparent"></div>
-          {:else if c.image}
-            <div class="flex min-h-0 flex-1 items-center justify-center p-6 pb-0">
-              <img src="/assets/images/{c.image}" alt="" loading="lazy" class="max-h-full w-auto max-w-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.03] {i === 0 ? 'lg:max-h-[300px]' : 'max-h-[150px]'}" />
-            </div>
-          {:else}
-            <div class="flex flex-1 items-center justify-center">
-              <img src={glyph(c.glyph)} alt="" class="size-24 transition-transform duration-700 group-hover:scale-110" />
-            </div>
-          {/if}
+          <div class="relative flex min-h-[160px] flex-1 items-center justify-center overflow-hidden rounded-[24px] {white ? 'bg-paper' : 'bg-white'}">
+            {#if c.image && c.fit === 'cover'}
+              <img src="/assets/images/{c.image}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            {:else if c.image}
+              <img src="/assets/images/{c.image}" alt="" loading="lazy" class="max-h-full w-auto max-w-full object-contain p-5 mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] {i === 0 ? 'lg:max-h-[340px]' : 'max-h-[170px]'}" />
+            {:else}
+              <img src={glyph(c.glyph)} alt="" class="size-20 transition-transform duration-700 group-hover:scale-110" />
+            {/if}
+          </div>
 
-          <div class="relative mt-auto flex items-end justify-between gap-4 p-6 {c.image && c.fit === 'cover' ? 'text-paper' : ''}">
-            <div>
-              <h3 class="font-display tracking-tight {i === 0 ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl lg:text-lg xl:text-2xl'}" style="line-height:1.1">{c.titre}</h3>
-              <p class="pt-2 text-sm {c.image && c.fit === 'cover' ? 'text-paper/80' : 'text-ink/65'} {i === 0 ? '' : 'line-clamp-2'}">{c.accroche}</p>
+          <div class="flex items-end justify-between gap-3 px-3 pb-2 pt-2">
+            <div class="min-w-0">
+              <h3 class="font-display font-bold tracking-tight {i === 0 ? 'text-[28px] md:text-[34px]' : 'text-[20px] lg:text-[18px] xl:text-[20px]'}" style="line-height:1.15">{c.titre}</h3>
+              {#if i === 0}<p class="pt-2 font-serif text-[18px] italic text-ink/70">{c.accroche}</p>{/if}
             </div>
-            <span
-              class="flex size-10 shrink-0 items-center justify-center rounded-full transition-all duration-500 group-hover:-rotate-45 {c.image && c.fit === 'cover'
-                ? 'bg-paper text-ink'
-                : 'bg-forest text-paper'}"
-            >
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-transform duration-500 group-hover:translate-x-1">
               <i class="ph-bold ph-arrow-right"></i>
             </span>
           </div>
@@ -316,33 +214,19 @@
 
 <!-- ═══ 03 — POURQUOI PSA ═══ -->
 <section class="s-pad">
-  <div class="container grid grid-cols-12 items-center gap-y-10 lg:gap-x-10 lg:gap-16">
-    <div class="relative col-span-12 lg:col-span-6" use:reveal>
-      <img src="/assets/images/home_two_hero_img.jpg" alt="" loading="lazy" class="aspect-[4/5] w-full rounded-[32px] object-cover md:aspect-square" />
-      <div class="absolute -bottom-6 right-6 max-w-[260px] rounded-[24px] bg-sun p-6 shadow-[0_30px_60px_-30px_rgba(10,36,18,0.5)]">
-        <i class="ph-fill ph-seal-check text-3xl"></i>
-        <p class="pt-2 font-display text-xl leading-tight">{certifs[2]?.titre}</p>
-      </div>
-    </div>
-    <div class="col-span-12 lg:col-span-6">
-      <div use:reveal>
-        <h2 class="t-h2">{$_('pourquoi.title')}</h2>
-        <p class="t-lead pt-6">{$_('pourquoi.subtitle')}</p>
-      </div>
-      <ul class="pt-10">
-        {#each pourquoi as p, i}
-          <li class="flex gap-5 border-t border-ink/10 py-6" use:reveal={{ delay: i * 90 }}>
-            <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-sage text-xl text-forest">
-              <i class="ph-bold {p.icon}"></i>
-            </span>
-            <span>
-              <span class="t-h4 block">{p.titre}</span>
-              <span class="block pt-2 text-ink/70">{p.texte}</span>
-            </span>
-          </li>
-        {/each}
-      </ul>
-    </div>
+  <div class="container">
+    <SectionHead label={$_('home.pourquoiKicker')} title={$_('pourquoi.title')} intro={$_('pourquoi.subtitle')} />
+    <ul class="grid gap-4 pt-14 sm:grid-cols-2 lg:grid-cols-3">
+      {#each pourquoi as p, i}
+        <li class="card flex flex-col p-7" use:reveal={{ delay: i * 80 }}>
+          <span class="flex size-14 items-center justify-center rounded-[18px] text-[26px] {tints[i % tints.length]}">
+            <i class="ph-fill {p.icon}"></i>
+          </span>
+          <span class="t-h4 block pt-8">{p.titre}</span>
+          <span class="block pt-3 text-mute">{p.texte}</span>
+        </li>
+      {/each}
+    </ul>
   </div>
 </section>
 
@@ -353,42 +237,6 @@
 
 <StageCta />
 
-<!-- ═══ À PROPOS + SANTÉ ═══ -->
-<section class="pb-20 md:pb-28">
-  <div class="container grid gap-4 lg:grid-cols-2">
-    <a href="/a-propos" class="group grain relative flex min-h-[520px] flex-col justify-end overflow-hidden rounded-[32px] bg-forest p-8 text-paper md:p-12" use:reveal>
-      <img src="/assets/images/psa/photos/equipe-psa.jpg" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-50 transition-transform duration-700 group-hover:scale-105" />
-      <div class="absolute inset-0 bg-gradient-to-t from-forest via-forest/60 to-transparent"></div>
-      <div class="relative z-10">
-        <h2 class="t-h3 max-w-[480px]">{$_('aproposTeaser.title')}</h2>
-        <p class="max-w-[460px] pt-4 text-paper/75">{$_('aproposTeaser.para')}</p>
-        <ul class="flex flex-wrap gap-2 pt-6">
-          {#each certifs.slice(2) as c}
-            <li class="flex items-center gap-1.5 rounded-full border border-paper/20 px-3 py-1.5 text-xs font-semibold">
-              <i class="ph {c.icon} text-sun"></i>{c.titre}
-            </li>
-          {/each}
-        </ul>
-        <span class="btn-sun mt-8">{$_('aproposTeaser.cta')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></span>
-      </div>
-    </a>
-    <a href="/alimentation-sante" class="group relative flex min-h-[520px] flex-col justify-end overflow-hidden rounded-[32px] bg-claysoft p-8 md:p-12" use:reveal={{ delay: 120 }}>
-      <img src="/assets/images/home_one_contact_img.jpg" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-      <div class="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent"></div>
-      <div class="relative z-10">
-        <h2 class="t-h3 max-w-[480px]">{$_('santeTeaser.title')}</h2>
-        <p class="max-w-[460px] pt-4 text-ink/75">{$_('santeTeaser.para')}</p>
-        <span class="btn-primary mt-8">{$_('santeTeaser.cta')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></span>
-      </div>
-    </a>
-  </div>
-</section>
-
-<!-- ═══ FAQ ═══ -->
-<section class="s-pad pat-paper bg-cream">
-  <Faq />
-</section>
-
 <Testimonials />
 
 <PartnersRibbon />
@@ -396,24 +244,17 @@
 <!-- ═══ JOURNAL ═══ -->
 <section class="s-pad">
   <div class="container">
-    <div class="flex flex-wrap items-end justify-between gap-6" use:reveal>
-      <div>
-        <h2 class="t-h2">
-          {$_('actus.titlePre')}<span class="t-em text-moss">{$_('actus.titleEm')}</span>
-        </h2>
-      </div>
-      <a href="/blog" class="btn-ghost">{$_('common.allArticles')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></a>
-    </div>
-    <div class="grid gap-y-10 lg:gap-x-10 pt-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+    <SectionHead label={$_('home.actusKicker')} title={$_('actus.titlePre') + $_('actus.titleEm')}>
+      <a href="/blog" class="btn-ghost">{$_('common.allArticles')}<i class="ph-bold ph-arrow-right"></i></a>
+    </SectionHead>
+    <div class="grid gap-4 pt-14 md:grid-cols-3">
       {#each posts.slice(0, 3) as post, i}
-        <div class={i === 0 ? 'md:col-span-2 lg:col-span-6' : 'lg:col-span-3'} use:reveal={{ delay: i * 90 }}>
-          <PostCard {post} feature={i === 0} showExcerpt={i === 0} />
+        <div use:reveal={{ delay: i * 90 }}>
+          <PostCard {post} />
         </div>
       {/each}
     </div>
   </div>
 </section>
-
-<ScanSection />
 
 <CtaBand />

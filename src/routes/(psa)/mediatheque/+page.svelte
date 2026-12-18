@@ -55,16 +55,16 @@
 />
 
 <section class="pb-20 md:pb-28">
-  <div class="sticky top-[68px] z-30 border-y border-ink/10 bg-paper/90 backdrop-blur-xl">
-    <div role="tablist" class="container flex gap-1 py-3">
+  <div class="sticky top-[78px] z-30 pt-3 md:top-[84px]">
+    <div role="tablist" class="container flex w-fit gap-1 rounded-full border border-line bg-white/95 p-2 shadow-[0_8px_24px_-18px_rgba(26,26,26,.3)] backdrop-blur-xl">
       {#each TABS as t}
         <button
           role="tab"
           aria-selected={tab === t}
           onclick={() => (tab = t)}
           class="flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-colors duration-300 {tab === t
-            ? 'bg-forest text-paper'
-            : 'text-ink/60 hover:bg-cream hover:text-ink'}"
+ ? 'bg-ink text-white'
+            : 'text-ink/60 hover:bg-cream hover:text-ink'} border border-line"
         >
           <i class="ph-bold {ICONS[t]}"></i>
           {$_('mediatheque.tabs.' + t)}
@@ -79,7 +79,7 @@
         {#each docs as d, i}
           <li use:reveal={{ delay: i * 80 }}>
             <a href={d.file} target="_blank" rel="noopener" class="group block">
-              <div class="aspect-[4/3] overflow-hidden rounded-[24px] bg-cream p-5">
+              <div class="aspect-[4/3] overflow-hidden rounded-[24px] bg-cream p-5 border border-line">
                 <img
                   src={d.file}
                   alt=""
@@ -93,7 +93,7 @@
                   <h3 class="t-h4 transition-colors group-hover:text-moss">{d.title}</h3>
                   <p class="pt-1 text-sm text-ink/60">{d.text}</p>
                 </div>
-                <i class="ph-bold ph-arrow-up-right pt-1 text-lg transition-transform group-hover:rotate-45"></i>
+                <i class="ph-bold ph-arrow-up-right pt-1 text-lg transition-transform"></i>
               </div>
             </a>
           </li>
@@ -102,7 +102,7 @@
     {:else if tab === 'photos'}
       {#snippet tile(/** @type {{image:string, caption:string}} */ ph, /** @type {number} */ k)}
         <button type="button" data-photo={k} onclick={(e) => open(k, e)} class="group block w-full text-left">
-          <span class="block overflow-hidden rounded-[24px] bg-cream">
+          <span class="block overflow-hidden rounded-[24px] bg-cream border border-line">
             <img src={ph.image} alt={ph.caption} loading="lazy" class="w-full transition-transform duration-700 group-hover:scale-[1.03]" />
           </span>
           <span class="flex items-center justify-between gap-3 pt-3 text-sm font-semibold text-ink/70">
@@ -155,7 +155,7 @@
           {/each}
         </ul>
       {/if}
-      <div class="grain glow-sunrise grid items-center gap-10 overflow-hidden rounded-[32px] bg-forest p-8 text-paper md:grid-cols-2 md:p-14">
+      <div class="grid items-center gap-10 overflow-hidden rounded-[32px] bg-cgreen p-8 text-white md:grid-cols-2 md:p-14">
         <div class="relative z-10">
           <h2 class="t-h2">{$_('mediatheque.videosTitle')}</h2>
           <p class="t-lead pt-5 !text-paper/70">{$_('mediatheque.videosText')}</p>

@@ -31,8 +31,8 @@
         <path d={season === 'dry' ? SUN : RAIN} />
       </svg>
       <span
-        class="flex size-6 items-center justify-center rounded-full font-label text-[11px] uppercase {m === today
-          ? 'bg-sun font-bold text-ink'
+        class="flex size-6 items-center justify-center rounded-full text-[14px] uppercase {m === today
+ ? 'bg-sun font-bold text-ink'
           : dark ? 'text-paper/60' : 'text-ink/60'}"
         aria-hidden="true">{monthName(m, $locale, 'narrow')}</span>
       <span class="sr-only">{monthName(m, $locale)} : {$_('calendar.seasons.' + season)}</span>

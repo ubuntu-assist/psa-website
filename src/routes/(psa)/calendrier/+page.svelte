@@ -1,4 +1,5 @@
 <script>
+  import SectionHead from '$lib/psa/SectionHead.svelte';
   import { onMount } from 'svelte';
   import { _, locale } from 'svelte-i18n';
   import PageHeader from '$lib/psa/PageHeader.svelte';
@@ -7,7 +8,6 @@
   import RainfallChart from '$lib/psa/RainfallChart.svelte';
   import Frise from '$lib/psa/Frise.svelte';
   import Germination from '$lib/psa/Germination.svelte';
-  import { magnetic } from '$lib/psa/motion.js';
   import { wa } from '$lib/psa/data.js';
   import { getCalendar } from '$lib/content.js';
   import {
@@ -71,17 +71,17 @@
 />
 
 <!-- month + category pickers (sticky) -->
-<div class="sticky top-[68px] z-30 border-y border-ink/10 bg-paper/90 backdrop-blur-xl">
-  <div class="container flex flex-col gap-2 py-3 lg:flex-row lg:items-center lg:justify-between">
+<div class="sticky top-[78px] z-30 pt-3 md:top-[84px]">
+  <div class="container flex flex-col gap-2 rounded-[28px] border border-line bg-white/95 p-2 shadow-[0_8px_24px_-18px_rgba(26,26,26,.3)] backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between lg:rounded-full">
     <div class="flex gap-1 overflow-x-auto [scrollbar-width:none]" role="radiogroup" aria-label={$_('calendar.pickMonth')}>
       {#each MONTHS as m}
         <button
           role="radio"
           aria-checked={month === m}
           onclick={() => (month = m)}
-          class="relative shrink-0 rounded-full px-3 py-2 text-[13px] font-bold transition-colors duration-300 {month === m
-            ? 'bg-forest text-paper'
-            : 'text-ink/60 hover:bg-cream hover:text-ink'}"
+          class="relative shrink-0 rounded-full px-3 py-2 text-[15px] font-bold transition-colors duration-300 {month === m
+ ? 'bg-ink text-white'
+            : 'text-ink/60 hover:bg-cream hover:text-ink'} border border-line"
         >
           {monthName(m, $locale, 'short')}
           {#if m === today}<span class="absolute right-1 top-1 size-1.5 rounded-full bg-sun" aria-hidden="true"></span>{/if}
@@ -93,9 +93,9 @@
         <button
           onclick={() => (category = c)}
           aria-pressed={category === c}
-          class="shrink-0 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors {category === c
-            ? 'border-moss bg-sage text-forest'
-            : 'border-ink/10 text-ink/60 hover:border-ink/30'}"
+          class="shrink-0 rounded-full border px-3 py-1.5 text-[15px] font-semibold transition-colors {category === c
+ ? 'border-moss bg-sage text-forest'
+            : 'border-line text-ink/60 hover:border-ink/30'}"
         >
           {c === 'all' ? $_('calendar.all') : $_('calendar.categories.' + c)}
         </button>
@@ -107,35 +107,31 @@
 <!-- ce mois-ci -->
 <section class="s-pad">
   <div class="container">
-    <div class="flex flex-wrap items-end justify-between gap-4" use:reveal>
-      <h2 class="t-h2">
-        {mName}
-        {#if month === today}<span class="t-em text-moss">— {$_('calendar.thisMonth').toLowerCase()}</span>{/if}
-      </h2>
+    <SectionHead label={month === today ? $_('labels.mois') : $_('calendar.seasons.' + SEASON_OF[month])} title={mName}>
       <span class="rounded-full px-4 py-1.5 text-sm font-semibold {SEASON_STYLE[SEASON_OF[month]]}">
         {$_('calendar.seasons.' + SEASON_OF[month])}
       </span>
-    </div>
+    </SectionHead>
 
     <div class="grid gap-6 pt-12 lg:grid-cols-2">
       {#each [{ key: 'toSow', list: now.start, icon: 'ph-plant' }, { key: 'toHarvest', list: now.harvest, icon: 'ph-basket' }] as col}
         <div>
-          <p class="flex items-center gap-2 pb-4 font-display text-2xl">
+          <p class="flex items-center gap-2 pb-4 font-display font-semibold text-2xl">
             <i class="ph-bold {col.icon} text-moss"></i>{$_('calendar.' + col.key)}
-            <span class="font-label text-sm text-ink/40">({col.list.length})</span>
+            <span class="text-sm text-ink/40">({col.list.length})</span>
           </p>
           {#if col.list.length}
             <ul class="grid gap-3">
               {#each col.list as c (c.name)}
-                <li class="rounded-[22px] border border-ink/10 bg-paper p-5">
+                <li class="rounded-[24px] border border-line bg-paper p-5">
                   <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p class="font-display text-xl leading-tight">{c.name}</p>
-                      <p class="pt-1 text-xs font-bold uppercase tracking-[0.12em] text-ink/45">{$_('calendar.categories.' + c.category)}</p>
+                      <p class="font-display font-semibold text-xl leading-tight">{c.name}</p>
+                      <p class="pt-1 text-sm font-bold text-ink/45">{$_('calendar.categories.' + c.category)}</p>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                       {#each phasesIn(c, month).filter((p) => (col.key === 'toHarvest') === (p === 'harvest')) as p}
-                        <span class="flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1 text-xs font-semibold">
+                        <span class="flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1 text-sm font-semibold border border-line">
                           <span class="size-2.5 rounded-full {PHASE_STYLE[p]}"></span>{$_('calendar.phases.' + p)}
                         </span>
                       {/each}
@@ -151,7 +147,7 @@
               {/each}
             </ul>
           {:else}
-            <p class="rounded-[22px] bg-cream p-5 text-ink/70">{$_('calendar.none')}</p>
+            <p class="rounded-[24px] bg-cream p-5 text-ink/70 border border-line">{$_('calendar.none')}</p>
           {/if}
         </div>
       {/each}
@@ -160,13 +156,10 @@
 </section>
 
 <!-- l'année -->
-<section class="s-pad pat-paper bg-cream">
+<section class="s-pad">
   <div class="container">
-    <Frise class="max-w-[900px] pb-12" />
-    <div use:reveal>
-      <h2 class="t-h2">{$_('calendar.yearTitlePre')}<span class="t-em text-moss">{$_('calendar.yearTitleEm')}</span></h2>
-      <p class="t-lead max-w-[760px] pt-5">{cal.intro}</p>
-    </div>
+    <SectionHead label={$_('labels.annee')} title={$_('calendar.yearTitlePre') + $_('calendar.yearTitleEm')} intro={cal.intro} />
+    <Frise class="max-w-[900px] pt-12" />
 
     {#if cal.rainfall?.length === 12}
       <div class="pt-10" use:reveal>
@@ -177,8 +170,8 @@
     <!-- legend: the four phases as one growing plant -->
     <Germination class="pt-10" />
 
-    <p class="pt-6 text-xs text-ink/50 lg:hidden"><i class="ph ph-arrows-left-right"></i> {$_('calendar.scrollHint')}</p>
-    <div class="mt-3 overflow-x-auto rounded-[24px] border border-ink/10 bg-paper lg:mt-8">
+    <p class="pt-6 text-sm text-ink/50 lg:hidden"><i class="ph ph-arrows-left-right"></i> {$_('calendar.scrollHint')}</p>
+    <div class="mt-3 overflow-x-auto rounded-[24px] border border-line bg-paper lg:mt-8">
       <table class="w-full min-w-[760px] table-fixed border-collapse text-sm">
         <colgroup>
           <col class="w-[170px] lg:w-[200px]" />
@@ -190,17 +183,17 @@
             <th></th>
             {#each seasonRuns as r}
               <th colspan={r.span} class="px-0.5 pt-3">
-                <span class="block rounded-full py-1 text-[11px] font-bold {SEASON_STYLE[r.season]}">{$_('calendar.seasons.' + r.season)}</span>
+                <span class="block rounded-full py-1 text-[14px] font-bold {SEASON_STYLE[r.season]}">{$_('calendar.seasons.' + r.season)}</span>
               </th>
             {/each}
           </tr>
-          <tr class="border-b border-ink/10">
-            <th class="px-4 py-3 text-left font-label text-[11px] uppercase tracking-[0.12em] text-ink/50">{$_('calendar.crop')}</th>
+          <tr class="border-b border-line">
+            <th class="px-4 py-3 text-left text-[14px] text-ink/50">{$_('calendar.crop')}</th>
             {#each MONTHS as m}
               <th class="py-3">
                 <button
                   onclick={() => (month = m)}
-                  class="w-full rounded-full py-1 font-label text-[11px] uppercase transition-colors {month === m ? 'bg-forest text-paper' : 'text-ink/50 hover:text-ink'}"
+                  class="w-full rounded-full py-1 text-[14px] uppercase transition-colors {month === m ? 'bg-ink text-white' : 'text-ink/50 hover:text-ink'}"
                 >
                   {monthName(m, $locale, 'short').slice(0, 3)}
                 </button>
@@ -210,14 +203,14 @@
         </thead>
         <tbody>
           {#each crops as c (c.name)}
-            <tr class="border-b border-ink/5 last:border-0">
+            <tr class="border-b border-line last:border-0">
               <th scope="row" class="px-4 py-2 text-left font-normal">
                 <button
                   onclick={() => (open = open === c.name ? null : c.name)}
                   aria-expanded={open === c.name}
                   class="flex w-full items-center justify-between gap-2 text-left font-semibold hover:text-moss"
                 >
-                  {c.name}<i class="ph-bold ph-caret-down text-xs text-ink/40 transition-transform {open === c.name ? 'rotate-180' : ''}"></i>
+                  {c.name}<i class="ph-bold ph-caret-down text-sm text-ink/40 transition-transform {open === c.name ? 'rotate-180' : ''}"></i>
                 </button>
               </th>
               {#each MONTHS as m}
@@ -257,12 +250,12 @@
     </div>
 
     <!-- advice CTA -->
-    <div class="grain pat-seeds mt-10 grid items-center gap-6 overflow-hidden rounded-[28px] bg-forest p-8 text-paper md:grid-cols-[1fr_auto] md:p-10" use:reveal>
+    <div class="mt-10 grid items-center gap-6 overflow-hidden rounded-[32px] bg-cgreen p-8 text-white md:grid-cols-[1fr_auto] md:p-10" use:reveal>
       <div class="relative z-10">
         <h3 class="t-h3">{$_('calendar.adviceTitle')}</h3>
         <p class="pt-2 text-paper/75">{$_('calendar.adviceText')}</p>
       </div>
-      <a href="/contact" class="btn-sun relative z-10" use:magnetic>{$_('common.contactUs')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></a>
+      <a href="/contact" class="btn-sun relative z-10">{$_('common.contactUs')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span></a>
     </div>
   </div>
 </section>
@@ -274,15 +267,15 @@
     class="pointer-events-none fixed z-[120] w-[260px] -translate-x-1/2 -translate-y-full rounded-2xl bg-forest p-4 text-paper shadow-[0_20px_40px_-20px_rgba(10,36,18,.7)]"
     style="left:{Math.min(Math.max(t.x, 140), (typeof innerWidth === 'number' ? innerWidth : 1200) - 140)}px; top:{t.y - 10}px"
   >
-    <p class="font-display text-lg leading-tight">{t.crop.name} · <span class="text-sun">{monthName(t.m, $locale)}</span></p>
+    <p class="font-display font-semibold text-lg leading-tight">{t.crop.name} · <span class="text-sun">{monthName(t.m, $locale)}</span></p>
     <ul class="flex flex-wrap gap-1.5 pt-2">
       {#each phasesIn(t.crop, t.m) as p}
-        <li class="flex items-center gap-1.5 rounded-full bg-paper/10 px-2 py-0.5 text-xs font-semibold">
+        <li class="flex items-center gap-1.5 rounded-full bg-paper/10 px-2 py-0.5 text-sm font-semibold">
           <span class="size-2 rounded-full {PHASE_STYLE[p]}"></span>{$_('calendar.phases.' + p)}
         </li>
       {/each}
     </ul>
-    <p class="pt-2 text-xs leading-relaxed text-paper/75">{t.crop.tip}</p>
+    <p class="pt-2 text-sm leading-relaxed text-paper/75">{t.crop.tip}</p>
     <span class="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-forest"></span>
   </div>
 {/if}

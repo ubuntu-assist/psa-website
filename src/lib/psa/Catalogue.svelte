@@ -1,4 +1,5 @@
 <script>
+  import SectionHead from './SectionHead.svelte';
   // Filterable product catalogue, after codrops/FilterableProductGrid (MIT): category chips
   // + a « de saison ce mois-ci » toggle filter the grid (cards animate in place), and each
   // card has a swipeable photo strip. Products are edited in the CMS (src/content/products/).
@@ -42,17 +43,13 @@
 </script>
 
 {#if products.length}
-  <section id="catalogue" class="s-pad scroll-mt-40 bg-cream">
+  <section id="catalogue" class="s-pad scroll-mt-40">
     <div class="container">
-      <div class="flex flex-wrap items-end justify-between gap-6" use:reveal>
-        <div class="max-w-[640px]">
-          <h2 class="t-h2">{$_('catalogue.titlePre')}<span class="t-em text-moss">{$_('catalogue.titleEm')}</span></h2>
-          <p class="t-lead pt-5">{$_('catalogue.intro')}</p>
-        </div>
+      <SectionHead label={$_('labels.catalogue')} title={$_('catalogue.titlePre') + $_('catalogue.titleEm')} intro={$_('catalogue.intro')}>
         <a href={waAgri} target="_blank" rel="noopener" class="btn-ghost">
           <i class="ph-fill ph-whatsapp-logo text-lg text-[#25D366]"></i>{$_('catalogue.fullCatalogue')}
         </a>
-      </div>
+      </SectionHead>
 
       <!-- filters -->
       <div class="flex flex-wrap items-center gap-2 pt-10" role="group" aria-label={$_('catalogue.titleEm')}>
@@ -61,8 +58,8 @@
             aria-pressed={cat === c.slug}
             onclick={() => (cat = c.slug)}
             class="rounded-full border px-4 py-2 text-sm font-semibold transition-colors {cat === c.slug
-              ? 'border-forest bg-forest text-paper'
-              : 'border-ink/10 bg-paper hover:border-forest'}"
+ ? 'border-ink bg-ink text-white'
+              : 'border-line bg-paper hover:border-forest'}"
           >
             {c.slug === 'all' ? $_('catalogue.all') : catName(c.slug)}
           </button>
@@ -80,7 +77,7 @@
         <ul class="grid gap-5 pt-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {#each shown as p (p.slug)}
             <li animate:flip={{ duration: 450 }} in:scale={{ start: 0.92, duration: 350 }} out:fade={{ duration: 150 }}
-              class="flex flex-col overflow-hidden rounded-[24px] border border-ink/10 bg-paper">
+              class="flex flex-col overflow-hidden rounded-[24px] border border-line bg-paper">
               <div class="relative aspect-[4/3] {tone(p.category)}">
                 {#if p.images?.length}
                   <div class="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" onscroll={(e) => onStrip(e, p.slug)}>
@@ -100,24 +97,24 @@
                   <div class="flex h-full items-center justify-center"><img src={glyph(p.glyph || catGlyph(p.category))} alt="" class="size-24" /></div>
                 {/if}
                 {#if p.inStock === false}
-                  <span class="absolute left-3 top-3 rounded-full bg-paper px-2.5 py-1 text-[11px] font-bold">{$_('catalogue.outOfStock')}</span>
+                  <span class="absolute left-3 top-3 rounded-full bg-paper px-2.5 py-1 text-[14px] font-bold">{$_('catalogue.outOfStock')}</span>
                 {/if}
               </div>
               <div class="flex flex-1 flex-col p-5">
-                <p class="font-label text-[11px] uppercase tracking-[0.12em] text-moss">{catName(p.category)}</p>
-                <h3 class="pt-1.5 font-display text-xl leading-tight">{p.name}</h3>
+                <p class="text-[14px] text-moss">{catName(p.category)}</p>
+                <h3 class="pt-1.5 font-display font-semibold text-xl leading-tight">{p.name}</h3>
                 <p class="pt-2 text-sm text-ink/65">{p.description}</p>
                 <div class="mt-auto flex items-end justify-between gap-3 pt-5">
                   <p>
                     {#if p.price}
-                      <span class="block font-display text-lg leading-none">{p.price}</span>
-                      {#if p.unit}<span class="text-xs text-ink/50">{p.unit}</span>{/if}
+                      <span class="block font-display font-semibold text-lg leading-none">{p.price}</span>
+                      {#if p.unit}<span class="text-sm text-ink/50">{p.unit}</span>{/if}
                     {:else}
                       <span class="text-sm font-semibold text-ink/60">{$_('catalogue.onRequest')}</span>
                     {/if}
                   </p>
                   <a href={wa($_('catalogue.orderMsg', { values: { name: p.name } }))} target="_blank" rel="noopener"
-                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-forest px-4 py-2.5 text-sm font-bold text-paper transition-colors hover:bg-moss">
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-moss px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-cgreen">
                     <i class="ph-fill ph-whatsapp-logo"></i>{$_('catalogue.order')}
                   </a>
                 </div>
@@ -126,7 +123,7 @@
           {/each}
         </ul>
       {:else}
-        <p class="mt-8 rounded-[22px] bg-paper p-6 text-ink/70">{$_('catalogue.empty')}</p>
+        <p class="mt-8 rounded-[24px] bg-paper p-6 text-ink/70">{$_('catalogue.empty')}</p>
       {/if}
     </div>
   </section>

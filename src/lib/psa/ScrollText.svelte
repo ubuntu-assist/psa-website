@@ -55,8 +55,8 @@
 <svelte:element this={tag} bind:this={el} class={cls}>
   {#each parts as part}
     {#if part.space}{part.w}{:else if part.mark >= 0}<mark
-        class="bg-no-repeat text-inherit [box-decoration-break:clone] {dark ? 'text-ink' : ''}"
-        style="background-image:linear-gradient(transparent 12%, {dark ? '#FDC500' : 'rgba(253,197,0,.55)'} 12%, {dark ? '#FDC500' : 'rgba(253,197,0,.55)'} 90%, transparent 90%);background-size:{ink(part.idx) * 100}% 100%;background-color:transparent;opacity:{0.18 + ink(part.idx) * 0.82}"
+        class="bg-no-repeat [box-decoration-break:clone] {dark ? 'text-sun' : 'text-moss'}"
+        style="background-image:linear-gradient(currentColor, currentColor);background-position:0 92%;background-size:{ink(part.idx) * 100}% 1.5px;background-color:transparent;opacity:{0.18 + ink(part.idx) * 0.82}"
         >{part.w}</mark
       >{:else}<span style="opacity:{0.18 + ink(part.idx) * 0.82}">{part.w}</span>{/if}
   {/each}

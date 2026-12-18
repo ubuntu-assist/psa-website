@@ -6,7 +6,7 @@ export const TEL_1 = '+237 690 81 08 73';
 export const TEL_2 = '+237 650 05 37 98';
 export const TEL_1_HREF = 'tel:+237690810873';
 export const TEL_2_HREF = 'tel:+237650053798';
-export const EMAIL = 'contact@psa.com';
+export const EMAIL = 'contact@groupe-psa.tech';
 export const NIU = 'PO39612653286J';
 export const RC = 'RC/BFM/A/486';
 
@@ -78,8 +78,8 @@ export const channels = [
     color: 'bg-[#FF0000]',
     handle: '@pepinieresemencesdavenir'
   },
-  { key: 'tiktok', icon: 'ph-tiktok-logo', color: 'bg-n900', handle: '@ppinire.semences' },
-  { key: 'x', icon: 'ph-x-logo', color: 'bg-n900', handle: '@semencesavenir' },
+  { key: 'tiktok', icon: 'ph-tiktok-logo', color: 'bg-ink', handle: '@ppinire.semences' },
+  { key: 'x', icon: 'ph-x-logo', color: 'bg-ink', handle: '@semencesavenir' },
   {
     key: 'linkedin',
     icon: 'ph-linkedin-logo',
@@ -87,7 +87,7 @@ export const channels = [
     handle: "Pépinière Semences d'Avenir"
   },
   { key: 'telegram', icon: 'ph-telegram-logo', color: 'bg-[#229ED9]', handle: TEL_1 },
-  { key: 'whatsapp', icon: 'ph-whatsapp-logo', color: 'bg-[#25D366]', handle: TEL_1 }
+  { key: 'whatsapp', icon: 'ph-whatsapp-logo', color: 'bg-[#128C7E]', handle: TEL_1 }
 ].map((c) => ({ ...c, href: LINKS[/** @type {keyof typeof LINKS} */ (c.key)] }));
 
 // footer social icons
@@ -100,10 +100,11 @@ export const socials = channels.filter((c) =>
 export const NAV = [
   { key: 'accueil', href: '/', mobileOnly: true },
   { key: 'produits', href: '/produits' },
-  { key: 'apropos', href: '/a-propos' },
-  { key: 'partenaires', href: '/partenaires' },
-  { key: 'actions', href: '/actions-sociales' },
-  { key: 'mediatheque', href: '/mediatheque' },
+  // `group` links sit in the « L'entreprise » dropdown on desktop
+  { key: 'apropos', href: '/a-propos', group: true, icon: 'ph-info' },
+  { key: 'partenaires', href: '/partenaires', group: true, icon: 'ph-handshake' },
+  { key: 'actions', href: '/actions-sociales', group: true, icon: 'ph-hand-heart' },
+  { key: 'mediatheque', href: '/mediatheque', group: true, icon: 'ph-images' },
   { key: 'calendrier', href: '/calendrier' },
   { key: 'blog', href: '/blog' },
   { key: 'contact', href: '/contact' }
@@ -213,5 +214,5 @@ export const DON = {
 
 ;
 
-// Blog posts, team, partners, médiathèque and the planting calendar are edited in the
-// CMS (/admin) and live in src/content/*.json — see src/lib/content.js.
+// Blog posts, products, team, partners, médiathèque, calendar and history are edited in
+// Sanity (studio/) — see src/lib/server/cms.js (src/content/*.json is the offline fallback).

@@ -111,20 +111,20 @@
 <div
   bind:this={root}
   class="relative flex rounded-2xl border bg-paper {invalid
-    ? 'border-clay'
-    : 'border-ink/10 focus-within:border-moss'}"
+ ? 'border-clay'
+    : 'border-line focus-within:border-moss'}"
 >
   <!-- country trigger -->
   <button
     type="button"
-    class="flex items-center gap-1.5 rounded-s-2xl border-e border-ink/10 px-3 py-3.5 text-sm hover:bg-cream"
+    class="flex items-center gap-1.5 rounded-s-2xl border-e border-line px-3 py-3.5 text-sm hover:bg-cream"
     aria-haspopup="listbox"
     aria-expanded={open}
     onclick={() => (open = !open)}
   >
     <img src={flag(country)} width="20" height="15" alt={country} class="rounded-[2px]" />
     <span class="text-n500">+{currentCode()}</span>
-    <i class="ph-bold ph-caret-down text-xs !leading-none text-n300"></i>
+    <i class="ph-bold ph-caret-down text-sm !leading-none text-n300"></i>
   </button>
 
   <input
@@ -158,7 +158,7 @@
             <button
               type="button"
               class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-n20 {c.iso ===
-              country
+ country
                 ? 'bg-g50 text-g400'
                 : ''}"
               onclick={() => pick(c.iso)}

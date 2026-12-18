@@ -95,23 +95,33 @@ export default {
         // stroke color
         sp: 'rgba(154, 153, 172, .4)',
 
-        // PSA « Terroir » design system
+        // PSA design system (after taramoney.com: warm off-white page, white cards,
+        // one strong accent, saturated solid cards)
         forest: '#0F2E1F',
         forest2: '#173D2A',
         moss: '#1B8A3D',
         olive: '#465626',
-        sage: '#DDE7D3',
-        cream: '#F4EDE2',
-        paper: '#FBF8F2',
+        sage: '#EAF5EC', // accent-muted (green tint)
+        cream: '#FFFFFF', // card
+        paper: '#FAF9F7', // page
+        line: '#EAEAEA', // hairline border
+        mute: '#6B6B6B',
         sun: '#FDC500',
-        sunsoft: '#FFE9A3',
+        sunsoft: '#FFF3C4',
         clay: '#C4552D',
-        claysoft: '#F3D9CC',
-        ink: '#0A2412'
+        claysoft: '#FBE7DE',
+        ink: '#1A1A1A',
+        // solid card colours
+        cgreen: '#1B5E20',
+        cbrown: '#4C1400',
+        cblue: '#0D47A1',
+        cnavy: '#120751',
+        ccoal: '#323232'
       },
       fontFamily: {
-        display: ['Fraunces', 'Georgia', 'serif'],
-        body: ['Manrope', 'system-ui', 'sans-serif'],
+        display: ['Figtree', 'system-ui', 'sans-serif'],
+        body: ['Figtree', 'system-ui', 'sans-serif'],
+        serif: ['ui-serif', 'Georgia', 'Cambria', '"Times New Roman"', 'serif'],
         label: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
       },
       padding: {
