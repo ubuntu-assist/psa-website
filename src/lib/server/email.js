@@ -60,39 +60,51 @@ const stamp = (l) =>
 const waLink = (/** @type {string} */ phone, /** @type {string} */ text = '') =>
   `https://wa.me/${String(phone).replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 
-// palette (mirrors the site's « Terroir » tokens)
+// palette (mirrors the site's Tara-inspired tokens)
 const C = {
-  forest: '#0F2E1F',
+  frame: '#EDEAE4', // outside the sheet
+  paper: '#FAF9F7',
+  white: '#FFFFFF',
+  ink: '#1A1A1A',
+  muted: '#6B6B6B',
+  line: '#EAEAEA',
   moss: '#1B8A3D',
+  green: '#1B5E20',
+  sage: '#EAF5EC',
   sun: '#FDC500',
-  cream: '#F4EDE2',
-  paper: '#FBF8F2',
-  ink: '#0A2412',
-  muted: '#5B6B60',
-  line: '#E6DFD2',
-  sage: '#DDE7D3'
+  sunsoft: '#FFF3C4',
+  claysoft: '#FBE7DE',
+  clay: '#C4552D',
+  blush: '#FCF1EC',
+  blue: '#0D47A1',
+  brown: '#4C1400'
 };
 // same type as the site: Figtree for text and titles, Georgia italic for accents
 const SERIF = "Georgia, 'Times New Roman', serif";
 const SANS = "Figtree, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+const sp = (/** @type {number} */ h) => `<div style="height:${h}px;line-height:${h}px;font-size:0">&nbsp;</div>`;
 
 /* ───────────────────────── building blocks ───────────────────────── */
 
-/** small uppercase label */
-const label = (/** @type {string} */ t, color = C.moss) =>
-  `<p class="t-label" style="margin:0 0 10px;font-family:${SANS};font-weight:600;font-size:13px;line-height:16px;color:${color}">${esc(t)}</p>`;
+/** section label: a small outlined pill, like the site's badges */
+const label = (/** @type {string} */ t) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border-collapse:separate"><tr><td class="pill" style="border:1px solid ${C.line};background:${C.white};border-radius:999px;padding:5px 14px;font-family:${SANS};font-weight:600;font-size:13px;line-height:16px;color:${C.ink}">${esc(t)}</td></tr></table>`;
 
 /**
  * Bulletproof button (VML for Outlook desktop, table cell elsewhere).
- * @param {{ href: string, text: string, variant?: 'primary'|'ghost' }} b
+ * @param {{ href: string, text: string, variant?: 'primary'|'ghost'|'blue' }} b
  */
 export function button({ href, text, variant = 'primary' }) {
-  const primary = variant === 'primary';
-  const bg = primary ? C.forest : C.paper;
-  const fg = primary ? C.paper : C.forest;
-  const w = Math.max(160, Math.round(text.length * 8.2 + 56));
-  return `<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${esc(href)}" style="height:48px;v-text-anchor:middle;width:${w}px" arcsize="50%" ${primary ? 'stroke="f"' : `strokecolor="${C.forest}"`} fillcolor="${bg}"><w:anchorlock/><center style="color:${fg};font-family:Arial,sans-serif;font-size:15px;font-weight:bold">${esc(text)}</center></v:roundrect><![endif]--><!--[if !mso]><!-- --><table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table;margin:0 8px 8px 0"><tr><td class="${primary ? 'btn-primary' : 'btn-ghost'}" style="border-radius:999px;background:${bg}"><a href="${esc(href)}" style="display:inline-block;padding:${primary ? '14px 26px' : '12.5px 24.5px'};${primary ? '' : `border:1.5px solid ${C.forest};`}font-family:${SANS};font-size:15px;font-weight:700;line-height:20px;color:${fg};text-decoration:none;border-radius:999px">${esc(text)}&nbsp;&nbsp;→</a></td></tr></table><!--<![endif]-->`;
+  const bg = variant === 'primary' ? C.green : variant === 'blue' ? C.blue : C.white;
+  const fg = variant === 'ghost' ? C.ink : C.white;
+  const border = variant === 'ghost' ? `border:1.5px solid ${C.line};` : '';
+  const w = Math.max(150, Math.round(text.length * 8.2 + 56));
+  return `<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${esc(href)}" style="height:48px;v-text-anchor:middle;width:${w}px" arcsize="50%" ${variant === 'ghost' ? `strokecolor="${C.line}"` : 'stroke="f"'} fillcolor="${bg}"><w:anchorlock/><center style="color:${fg};font-family:Arial,sans-serif;font-size:15px;font-weight:bold">${esc(text)}</center></v:roundrect><![endif]--><!--[if !mso]><!-- --><table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table;margin:4px 6px 4px 0"><tr><td class="btn-${variant}" style="border-radius:999px;background:${bg}"><a href="${esc(href)}" style="display:inline-block;padding:${variant === 'ghost' ? '12.5px 22.5px' : '14px 24px'};${border}font-family:${SANS};font-size:15px;font-weight:700;line-height:20px;color:${fg};text-decoration:none;border-radius:999px">${esc(text)}&nbsp;&nbsp;→</a></td></tr></table><!--<![endif]-->`;
 }
+
+/** buttons grouped in a white pill, like the site's CTA cluster @param {string[]} btns */
+export const buttons = (btns) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td class="card" style="background:${C.white};border:1px solid ${C.line};border-radius:32px;padding:6px 2px 6px 8px">${btns.join('')}</td></tr></table>`;
 
 /** key/value details card. @param {[string, unknown][]} rows */
 export function details(rows) {
@@ -100,28 +112,38 @@ export function details(rows) {
     .filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '')
     .map(
       ([k, v], i) =>
-        `<tr><td class="t-muted" style="padding:12px 0;${i ? `border-top:1px solid ${C.line};` : ''}width:38%;vertical-align:top;font-family:${SANS};font-weight:600;font-size:13px;line-height:18px;color:${C.muted}">${esc(k)}</td><td class="t-ink" style="padding:12px 0;${i ? `border-top:1px solid ${C.line};` : ''}vertical-align:top;font-family:${SANS};font-size:15px;line-height:22px;color:${C.ink};word-break:break-word">${para(v)}</td></tr>`
+        `<tr><td class="t-muted" style="padding:13px 0;${i ? `border-top:1px solid ${C.line};` : ''}width:38%;vertical-align:top;font-family:${SANS};font-size:14px;line-height:20px;color:${C.muted}">${esc(k)}</td><td class="t-ink" style="padding:13px 0;${i ? `border-top:1px solid ${C.line};` : ''}vertical-align:top;font-family:${SANS};font-weight:600;font-size:15px;line-height:22px;color:${C.ink};word-break:break-word">${para(v)}</td></tr>`
     )
     .join('');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="card" style="border-collapse:separate;background:${C.paper};border:1px solid ${C.line};border-radius:18px"><tr><td style="padding:8px 24px">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="card" style="border-collapse:separate;background:${C.white};border:1px solid ${C.line};border-radius:22px"><tr><td style="padding:6px 22px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${tr}</table></td></tr></table>`;
 }
 
-/** quoted free text (message, motivation…) */
+/** quoted free text (message, motivation…) — a pastel tile with Georgia italic */
 export function quote(/** @type {string} */ title, /** @type {unknown} */ text) {
   if (!text || !String(text).trim()) return '';
-  return `<div style="height:28px;line-height:28px">&nbsp;</div>${label(title)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="quote" style="border-left:3px solid ${C.sun};background:${C.cream};border-radius:0 14px 14px 0;padding:18px 22px;font-family:${SERIF};font-size:17px;line-height:27px;color:${C.ink}">${para(text)}</td></tr></table>`;
+  return `${sp(28)}${label(title)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td class="quote" style="background:${C.sunsoft};border-radius:22px;padding:20px 24px;font-family:${SERIF};font-style:italic;font-size:17px;line-height:27px;color:${C.ink}">${para(text)}</td></tr></table>`;
 }
 
-/** numbered « next steps » list (items may contain trusted HTML). @param {string} title @param {string[]} list */
+/**
+ * « next steps » — black panel with white cards and green number tabs
+ * (after the « As easy as sending a text » block). Items may contain trusted HTML.
+ * @param {string} title @param {string[]} list
+ */
 export function steps(title, list) {
   const rows = list
     .map(
       (s, i) =>
-        `<tr><td style="width:44px;vertical-align:top;padding:0 0 18px"><div class="step" style="width:32px;height:32px;line-height:32px;border-radius:16px;background:${i === 0 ? C.sun : C.sage};text-align:center;font-family:${SERIF};font-size:15px;color:${C.ink}">${i + 1}</div></td><td class="t-ink" style="vertical-align:top;padding:5px 0 18px;font-family:${SANS};font-size:15px;line-height:22px;color:${C.ink}">${s}</td></tr>`
+        `<tr><td style="padding:${i ? 22 : 18}px 0 0">
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-left:18px"><tr><td style="background:${C.moss};border-radius:10px 10px 0 0;padding:4px 12px 3px;font-family:${SANS};font-weight:700;font-size:14px;line-height:18px;color:${C.white}">${String(i + 1).padStart(2, '0')}</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td class="card t-ink" style="background:${C.white};border-radius:18px;padding:16px 20px;font-family:${SANS};font-size:15px;line-height:23px;color:${C.ink}">${s}</td></tr></table>
+</td></tr>`
     )
     .join('');
-  return `<div style="height:32px;line-height:32px">&nbsp;</div>${label(title)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px">${rows}</table>`;
+  return `${sp(30)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td class="dark" style="background:${C.ink};border-radius:26px;padding:24px 20px 24px">
+<p style="margin:0;font-family:${SANS};font-weight:700;font-size:19px;line-height:24px;color:${C.white}">${esc(title)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+</td></tr></table>`;
 }
 
 /* ───────────────────────── layout ───────────────────────── */
@@ -130,12 +152,20 @@ const t = {
   fr: {
     tagline: "Pensons et semons l'avenir.",
     address: 'Carrefour des semences, Dschang — Ouest-Cameroun',
-    follow: 'Suivez-nous'
+    follow: 'Suivez-nous',
+    phone: 'Téléphone',
+    where: 'Nous situer',
+    proof: ['Certifié MINADER', 'Agriculture biologique', 'Depuis 2014'],
+    cards: ['WhatsApp', 'Boutique en ligne', 'Facebook']
   },
   en: {
     tagline: "Let's think and sow the future.",
     address: 'Carrefour des semences, Dschang — West Cameroon',
-    follow: 'Follow us'
+    follow: 'Follow us',
+    phone: 'Phone',
+    where: 'Find us',
+    proof: ['MINADER certified', 'Organic farming', 'Since 2014'],
+    cards: ['WhatsApp', 'Online shop', 'Facebook']
   }
 };
 
@@ -144,22 +174,36 @@ const t = {
  * @param {{
  *   lang: 'fr'|'en', site: string, preheader: string, kicker: string,
  *   title: string, titleEm?: string, intro?: string, body: string,
- *   reason: string
+ *   reason: string, proof?: boolean
  * }} p
  */
 export function layout(p) {
   const L = t[p.lang];
   const logo = p.site ? `${p.site}/assets/images/psa/email/logo.png` : '';
-  const home = p.site || 'https://wa.me/c/237690810873';
+  const home = p.site || LINKS.boutique;
   const socials = [
     ['Facebook', LINKS.facebook],
     ['YouTube', LINKS.youtube],
     ['TikTok', LINKS.tiktok],
-    ['LinkedIn', LINKS.linkedin],
-    ['WhatsApp', LINKS.whatsapp]
+    ['LinkedIn', LINKS.linkedin]
   ]
-    .map(([n, u]) => `<a href="${esc(u)}" style="color:${C.paper};text-decoration:underline">${n}</a>`)
+    .map(([n, u]) => `<a href="${esc(u)}" class="t-ink" style="color:${C.ink};text-decoration:underline">${n}</a>`)
     .join('&nbsp;&nbsp;·&nbsp;&nbsp;');
+  const tints = [
+    [C.sage, C.moss],
+    [C.sunsoft, C.brown],
+    [C.claysoft, C.clay]
+  ];
+  const proof = (p.proof ?? true)
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-top:1px solid ${C.line}" class="line"><tr><td style="padding-top:16px">${L.proof
+        .map(
+          (x, i) =>
+            `<span style="display:inline-block;margin:0 16px 8px 0;white-space:nowrap;font-family:${SERIF};font-style:italic;font-size:15px;line-height:22px;color:${C.muted}" class="t-muted"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:11px;background:${tints[i][0]};color:${tints[i][1]};text-align:center;font-family:${SANS};font-style:normal;font-weight:700;font-size:12px;vertical-align:middle;margin-right:6px">✓</span>${esc(x)}</span>`
+        )
+        .join('')}</td></tr></table>`
+    : '';
+  const card = (/** @type {string} */ bg, /** @type {string} */ fg, /** @type {string} */ href, /** @type {string} */ text, /** @type {string} */ cls) =>
+    `<td class="stack" width="33%" style="padding:0 4px 8px;vertical-align:top"><a href="${esc(href)}" class="chan ${cls}" style="display:block;height:72px;background:${bg};border-radius:18px;padding:16px 16px 14px;font-family:${SANS};font-weight:700;font-size:15px;line-height:20px;color:${fg};text-decoration:none">${esc(text)}<br><span style="font-size:20px;line-height:28px">→</span></a></td>`;
 
   return `<!doctype html>
 <html lang="${p.lang}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -172,90 +216,96 @@ export function layout(p) {
 <meta name="supported-color-schemes" content="light dark">
 <title>${esc(p.title)}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   body{margin:0;padding:0;width:100%!important;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
   table{border-collapse:collapse}
   img{border:0;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic}
   a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important}
   @media (max-width:620px){
-    .px{padding-left:24px!important;padding-right:24px!important}
+    .px{padding-left:22px!important;padding-right:22px!important}
     .h1{font-size:34px!important;line-height:38px!important}
-    .stack{display:block!important;width:100%!important}
+    .stack{display:block!important;width:100%!important;box-sizing:border-box}
     .hide-sm{display:none!important}
+    .chan{height:auto!important;padding:14px 16px!important}
   }
   @media (prefers-color-scheme:dark){
-    .bg{background:#0B1F15!important}
-    .sheet,.card{background:#13291D!important;border-color:#24402F!important}
-    .t-ink,.h1{color:#F4EDE2!important}
-    .t-muted{color:#A7B5AA!important}
-    .t-label{color:#7BD39A!important}
-    .quote{background:#1A3526!important;color:#F4EDE2!important}
-    .step{color:#0A2412!important}
-    .btn-primary{background:#FDC500!important}
-    .btn-primary a{color:#0A2412!important}
-    .bar-ink{background:#F4EDE2!important}
+    .bg{background:#111!important}
+    .sheet{background:#1A1A1A!important;border-color:#2A2A2A!important}
+    .card,.pill{background:#232323!important;border-color:#333!important}
+    .t-ink,.h1,.pill{color:#F4F2EE!important}
+    .t-muted{color:#A9A9A9!important}
+    .quote{background:#3A3315!important;color:#F4F2EE!important}
+    .dark{background:#000!important}
+    .foot{background:#241C19!important}
+    .line{border-color:#333!important}
+    .chan-ink{background:#333!important}
     .btn-ghost{background:transparent!important}
-    .btn-ghost a{color:#F4EDE2!important;border-color:#F4EDE2!important}
+    .btn-ghost a{color:#F4F2EE!important;border-color:#444!important}
   }
-  [data-ogsc] .t-ink,[data-ogsc] .h1{color:#F4EDE2!important}
-  [data-ogsc] .t-muted{color:#A7B5AA!important}
+  [data-ogsc] .t-ink,[data-ogsc] .h1{color:#F4F2EE!important}
+  [data-ogsc] .t-muted{color:#A9A9A9!important}
 </style>
 </head>
-<body class="bg" style="margin:0;padding:0;background:${C.cream}">
+<body class="bg" style="margin:0;padding:0;background:${C.frame}">
 <!-- preheader (inbox preview line) -->
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${C.cream};opacity:0">${esc(p.preheader)}${'&#847;&zwnj;&nbsp;'.repeat(60)}</div>
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${C.frame};opacity:0">${esc(p.preheader)}${'&#847;&zwnj;&nbsp;'.repeat(60)}</div>
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:${C.cream}">
-<tr><td align="center" style="padding:28px 12px 40px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:${C.frame}">
+<tr><td align="center" style="padding:24px 10px 36px">
 <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;border-collapse:separate">
 
-  <!-- brand bar -->
-  <tr><td style="padding:0 4px 18px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td style="vertical-align:middle">
-        <a href="${esc(home)}" style="text-decoration:none">
-          ${logo ? `<img src="${logo}" width="44" height="44" alt="PSA" style="display:inline-block;vertical-align:middle;width:44px;height:44px;border-radius:22px;background:${C.paper}">` : ''}
-          <span class="t-ink" style="display:inline-block;vertical-align:middle;white-space:nowrap;padding-left:${logo ? 10 : 0}px;font-family:${SANS};font-weight:700;font-size:17px;line-height:20px;color:${C.ink}">Pépinière Semences d'Avenir</span>
-        </a>
-      </td>
-      <td align="right" class="t-muted hide-sm" style="vertical-align:middle;font-family:${SANS};font-weight:600;font-size:13px;color:${C.muted}">Dschang · CM</td>
-    </tr></table>
-  </td></tr>
+  <!-- sheet: the inset paper frame -->
+  <tr><td class="sheet" style="background:${C.paper};border:1px solid #E4E1DB;border-radius:32px">
 
-  <!-- sheet -->
-  <tr><td class="sheet" style="background:${C.paper};border-radius:28px">
+    <!-- brand bar -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="px" style="padding:26px 40px 0">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        <td style="vertical-align:middle">
+          <a href="${esc(home)}" style="text-decoration:none">
+            ${logo ? `<img src="${logo}" width="40" height="40" alt="PSA" style="display:inline-block;vertical-align:middle;width:40px;height:40px;border-radius:20px;background:${C.white}">` : ''}
+            <span class="t-ink" style="display:inline-block;vertical-align:middle;white-space:nowrap;padding-left:${logo ? 10 : 0}px;font-family:${SANS};font-weight:700;font-size:16px;line-height:20px;color:${C.ink}">Pépinière Semences d'Avenir</span>
+          </a>
+        </td>
+        <td align="right" class="hide-sm" style="vertical-align:middle">
+          <span class="pill" style="display:inline-block;border:1px solid ${C.line};background:${C.white};border-radius:999px;padding:5px 12px;font-family:${SANS};font-weight:600;font-size:12px;color:${C.ink}">Dschang · CM</span>
+        </td>
+      </tr></table>
+    </td></tr></table>
 
+    <!-- head: PSA pill, headline, intro, proof marks -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr><td class="px" style="padding:40px 44px 8px">
-        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr>
-          <td class="bar-ink" style="width:28px;height:4px;line-height:4px;font-size:0;background:${C.forest};border-radius:2px 0 0 2px">&nbsp;</td>
-          <td style="width:16px;height:4px;line-height:4px;font-size:0;background:${C.moss}">&nbsp;</td>
-          <td style="width:10px;height:4px;line-height:4px;font-size:0;background:${C.sun};border-radius:0 2px 2px 0">&nbsp;</td>
-        </tr></table>
-        ${label(p.kicker)}
-        <h1 class="h1" style="margin:6px 0 0;font-family:${SANS};font-weight:700;font-size:38px;line-height:44px;letter-spacing:-0.8px;color:${C.ink}">${esc(p.title)}${p.titleEm ? ` <em style="font-style:italic;color:${C.moss}">${esc(p.titleEm)}</em>` : ''}</h1>
-        ${p.intro ? `<p class="t-ink" style="margin:20px 0 0;font-family:${SANS};font-size:16px;line-height:26px;color:${C.ink}">${p.intro}</p>` : ''}
+      <tr><td class="px" style="padding:34px 40px 6px">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td class="pill" style="border:1px solid ${C.line};background:${C.white};border-radius:999px;padding:4px 14px 4px 4px;font-family:${SANS};font-weight:600;font-size:13px;line-height:18px;color:${C.ink}"><span style="display:inline-block;background:${C.moss};color:${C.white};border-radius:999px;padding:3px 10px;margin-right:8px;font-weight:700;font-size:12px">PSA</span>${esc(p.kicker)}</td></tr></table>
+        <h1 class="h1" style="margin:20px 0 0;font-family:${SANS};font-weight:800;font-size:42px;line-height:46px;letter-spacing:-1.2px;color:${C.ink}">${esc(p.title)}${p.titleEm ? ` <em style="font-family:${SERIF};font-weight:400;font-style:italic;letter-spacing:-0.5px;color:${C.moss}">${esc(p.titleEm)}</em>` : ''}</h1>
+        ${p.intro ? `<p class="t-muted" style="margin:16px 0 0;font-family:${SANS};font-size:17px;line-height:27px;color:${C.muted}">${p.intro}</p>` : ''}
+        ${proof}
       </td></tr>
-      <tr><td class="px" style="padding:4px 44px 44px">${p.body}</td></tr>
+      <tr><td class="px" style="padding:4px 40px 40px">${p.body}</td></tr>
     </table>
+
+    <!-- footer (after taramoney.com: blush, contacts, channel cards) -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td class="foot px" style="background:${C.blush};border-radius:0 0 31px 31px;padding:30px 36px 28px">
+      <p class="t-ink" style="margin:0;font-family:${SERIF};font-style:italic;font-size:22px;line-height:28px;color:${C.green}">${esc(L.tagline)}</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px"><tr>
+        <td class="stack" style="vertical-align:top;padding:0 12px 12px 0;font-family:${SANS};font-size:13px;line-height:19px;color:${C.muted}"><span class="t-muted">Email</span><br><a href="mailto:${PSA_EMAIL}" class="t-ink" style="font-weight:700;font-size:14px;color:${C.ink};text-decoration:none;white-space:nowrap">${PSA_EMAIL}</a></td>
+        <td class="stack" style="vertical-align:top;padding:0 0 12px;font-family:${SANS};font-size:13px;line-height:19px;color:${C.muted}"><span class="t-muted">${esc(L.phone)}</span><br><a href="tel:${TEL_1.replace(/\s/g, '')}" class="t-ink" style="font-weight:700;font-size:14px;color:${C.ink};text-decoration:none;white-space:nowrap">${TEL_1}</a> · <a href="tel:${TEL_2.replace(/\s/g, '')}" class="t-ink" style="font-weight:700;font-size:14px;color:${C.ink};text-decoration:none;white-space:nowrap">${TEL_2}</a></td>
+      </tr><tr>
+        <td colspan="2" style="vertical-align:top;padding:0 0 12px;font-family:${SANS};font-size:13px;line-height:19px;color:${C.muted}"><span class="t-muted">${esc(L.where)}</span><br><a href="${esc(LINKS.graines)}" class="t-ink" style="font-weight:700;font-size:14px;color:${C.ink};text-decoration:none">${esc(L.address)}</a></td>
+      </tr></table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:10px -4px 0;border-collapse:separate"><tr>
+        ${card(C.green, C.white, LINKS.whatsapp, L.cards[0], '')}
+        ${card(C.ink, C.white, LINKS.boutique, L.cards[1], 'chan-ink')}
+        ${card('#1877F2', C.white, LINKS.facebook, L.cards[2], '')}
+      </tr></table>
+      <p class="t-muted" style="margin:14px 0 0;font-family:${SANS};font-size:13px;line-height:20px;color:${C.muted}">${esc(L.follow)} — ${socials}</p>
+    </td></tr></table>
+
   </td></tr>
 
-  <!-- footer -->
-  <tr><td style="padding-top:16px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.forest};border-radius:28px">
-      <tr><td class="px" style="padding:32px 44px">
-        <p style="margin:0;font-family:${SERIF};font-style:italic;font-size:24px;line-height:30px;color:${C.sun}">${esc(L.tagline)}</p>
-        <p style="margin:16px 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.paper}">
-          ${esc(L.address)}<br>
-          <a href="tel:${TEL_1.replace(/\s/g, '')}" style="color:${C.paper};text-decoration:none">${TEL_1}</a> · <a href="tel:${TEL_2.replace(/\s/g, '')}" style="color:${C.paper};text-decoration:none">${TEL_2}</a><br>
-          <a href="mailto:${PSA_EMAIL}" style="color:${C.paper};text-decoration:none">${PSA_EMAIL}</a>
-        </p>
-        <p style="margin:18px 0 0;font-family:${SANS};font-size:13px;line-height:20px;color:${C.paper}">${esc(L.follow)} — ${socials}</p>
-      </td></tr>
-    </table>
-    <p class="t-muted" style="margin:18px 8px 0;font-family:${SANS};font-size:12px;line-height:18px;color:${C.muted};text-align:center">
+  <tr><td>
+    <p class="t-muted" style="margin:16px 10px 0;font-family:${SANS};font-size:12px;line-height:18px;color:${C.muted};text-align:center">
       ${esc(p.reason)}<br>NIU ${NIU} · ${RC}
     </p>
   </td></tr>
@@ -415,10 +465,13 @@ export function contactEmails(d, l, site) {
           ['Langue', l === 'en' ? 'Anglais' : 'Français']
         ]) +
         quote('Message', d.message) +
-        `<div style="height:28px;line-height:28px">&nbsp;</div>` +
-        button({ href: `mailto:${d.email}?subject=${encodeURIComponent('Re: votre message')}`, text: `Répondre à ${firstName(d.nom)}` }) +
-        (d.tel ? button({ href: waLink(d.tel), text: 'WhatsApp', variant: 'ghost' }) : ''),
-      reason: 'Notification interne — formulaire de contact du site.'
+        sp(28) +
+        buttons([
+          button({ href: `mailto:${d.email}?subject=${encodeURIComponent('Re: votre message')}`, text: `Répondre à ${firstName(d.nom)}` }),
+          d.tel ? button({ href: waLink(d.tel), text: 'WhatsApp', variant: 'blue' }) : ''
+        ]),
+      reason: 'Notification interne — formulaire de contact du site.',
+      proof: false
     })
   };
   const ack = {
@@ -434,9 +487,8 @@ export function contactEmails(d, l, site) {
       body:
         steps(c.stepsTitle, c.steps) +
         quote(c.yours, d.message) +
-        `<div style="height:32px;line-height:32px">&nbsp;</div>` +
-        button({ href: LINKS.whatsapp, text: c.cta }) +
-        button({ href: LINKS.boutique, text: c.cta2, variant: 'ghost' }),
+        sp(32) +
+        buttons([button({ href: LINKS.whatsapp, text: c.cta }), button({ href: LINKS.boutique, text: c.cta2, variant: 'ghost' })]),
       reason: c.reason
     })
   };
@@ -478,10 +530,13 @@ export function internshipEmails(d, l, site, { reference, cvName }) {
         quote('Compétences', d.competences) +
         quote('Expériences', d.experience) +
         quote('Question / remarque', d.question) +
-        `<div style="height:28px;line-height:28px">&nbsp;</div>` +
-        button({ href: `mailto:${d.email}?subject=${encodeURIComponent('Votre candidature de stage — ' + reference)}`, text: `Répondre à ${firstName(d.nom)}` }) +
-        button({ href: waLink(d.tel), text: 'WhatsApp', variant: 'ghost' }),
-      reason: 'Notification interne — formulaire de candidature du site.'
+        sp(28) +
+        buttons([
+          button({ href: `mailto:${d.email}?subject=${encodeURIComponent('Votre candidature de stage — ' + reference)}`, text: `Répondre à ${firstName(d.nom)}` }),
+          button({ href: waLink(d.tel), text: 'WhatsApp', variant: 'blue' })
+        ]),
+      reason: 'Notification interne — formulaire de candidature du site.',
+      proof: false
     })
   };
   const ack = {
@@ -496,7 +551,7 @@ export function internshipEmails(d, l, site, { reference, cvName }) {
       intro: c.intro,
       body:
         steps(c.stepsTitle, c.steps) +
-        `<div style="height:8px;line-height:8px">&nbsp;</div>` +
+        sp(28) +
         label(c.summary) +
         details([
           [c.ref, reference],
@@ -504,8 +559,8 @@ export function internshipEmails(d, l, site, { reference, cvName }) {
           [c.periode, d.periode],
           [c.cv, cvName || d.cv]
         ]) +
-        `<div style="height:32px;line-height:32px">&nbsp;</div>` +
-        button({ href: waLink(TEL_1, reference), text: c.cta }),
+        sp(32) +
+        buttons([button({ href: waLink(TEL_1, reference), text: c.cta })]),
       reason: c.reason
     })
   };
@@ -527,8 +582,8 @@ export function welcomeEmail(l, site) {
       intro: c.intro,
       body:
         steps(c.stepsTitle, c.steps) +
-        `<div style="height:16px;line-height:16px">&nbsp;</div>` +
-        button({ href: site ? `${site}/produits` : LINKS.boutique, text: c.cta }),
+        sp(32) +
+        buttons([button({ href: site ? `${site}/produits` : LINKS.boutique, text: c.cta })]),
       reason: c.reason
     })
   };
