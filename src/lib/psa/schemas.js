@@ -18,6 +18,10 @@ export const contactSchema = z.object({
     .optional()
     .default('')
     .refine((v) => !v || isValidPhoneNumber(v), 'validation.telInvalid'),
+  sujet: z.string().max(120).optional().default(''),
+  profil: z.string().max(120).optional().default(''),
+  ville: z.string().trim().max(120).optional().default(''),
+  pref: z.string().max(40).optional().default(''),
   message: z.string().trim().min(10, 'validation.messageMin').max(5000)
 });
 
@@ -49,4 +53,23 @@ export const internshipSchema = z.object({
 
 export const newsletterSchema = z.object({
   email: z.string().trim().email('validation.emailInvalid').max(200)
+});
+
+// Blog comments (Stack Overflow style: minimum length, light Markdown)
+export const COMMENT_MIN = 15;
+export const commentSchema = z.object({
+  name: z.string().trim().min(2, 'validation.nomMin').max(60),
+  email: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .default('')
+    .refine((v) => !v || z.string().email().safeParse(v).success, 'validation.emailInvalid'),
+  body: z.string().trim().min(COMMENT_MIN, 'comments.tooShort').max(5000, 'comments.tooLong'),
+  parentId: z.string().max(120).optional().default('')
+});
+export const commentEditSchema = z.object({
+  token: z.string().min(10).max(200),
+  body: z.string().trim().min(COMMENT_MIN, 'comments.tooShort').max(5000, 'comments.tooLong')
 });

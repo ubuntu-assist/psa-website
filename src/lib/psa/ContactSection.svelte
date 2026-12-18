@@ -1,12 +1,11 @@
 <script>
-  import { _, locale } from 'svelte-i18n';
+  import { _, json, locale } from 'svelte-i18n';
   import { superForm, defaults } from 'sveltekit-superforms';
   import { zod4 } from 'sveltekit-superforms/adapters';
   import { EMAIL, TEL_1, TEL_2, TEL_1_HREF, TEL_2_HREF, wa, LINKS } from './data.js';
   import { contactSchema as schema } from './schemas.js';
   import PhoneInput from './PhoneInput.svelte';
-  import SitesMap from './SitesMap.svelte';
-  import { burst, magnetic } from './motion.js';
+  import { burst } from './motion.js';
   import { toast } from './toast.svelte.js';
 
   /** @type {HTMLFormElement | undefined} */
@@ -48,12 +47,21 @@
       encodeURIComponent(body($form))
   );
 
+  /** @param {string} k */
+  const list = (k) => /** @type {string[]} */ ($json(k) || []);
+
   /** @param {any} d */
   function body(d) {
-    return (
-      `${$_('contact.fNom')}: ${d.nom}\n${$_('contact.fEmail')}: ${d.email}\n` +
-      `${$_('contact.fTel')}: ${d.tel}\n\n${d.message}`
-    );
+    const rows = [
+      [$_('contact.fSujet'), d.sujet],
+      [$_('contact.fProfil'), d.profil],
+      [$_('contact.fNom'), d.nom],
+      [$_('contact.fEmail'), d.email],
+      [$_('contact.fTel'), d.tel],
+      [$_('contact.fVille'), d.ville],
+      [$_('contact.fPref'), d.pref]
+    ].filter(([, v]) => v);
+    return rows.map(([k, v]) => `${k}: ${v}`).join('\n') + `\n\n${d.message}`;
   }
 
   function whatsappSend() {
@@ -65,33 +73,35 @@
   <div class="container grid grid-cols-12 gap-y-10 lg:gap-x-10 lg:gap-16">
     <!-- coordonnées -->
     <div class="col-span-12 lg:col-span-5">
-      <ul class="border-t border-ink/15">
-        <li class="border-b border-ink/15 py-7">
-          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink/50"><i class="ph-bold ph-map-pin text-moss"></i>{$_('contact.locate')}</p>
-          <p class="pt-3 font-display text-2xl tracking-tight">{$_('contact.locateText')}</p>
-          <div class="flex flex-wrap gap-2 pt-4">
-            <a href={LINKS.graines} target="_blank" rel="noopener" class="rounded-full bg-sage px-4 py-2 text-sm font-bold transition-colors hover:bg-forest hover:text-paper">{$_('contact.seeGraines')} ↗</a>
-            <a href={LINKS.plantes} target="_blank" rel="noopener" class="rounded-full bg-sage px-4 py-2 text-sm font-bold transition-colors hover:bg-forest hover:text-paper">{$_('contact.seePlantes')} ↗</a>
+      <ul class="flex flex-col gap-3 lg:sticky lg:top-28">
+        <li class="rounded-[32px] bg-sage p-7">
+          <span class="flex size-12 items-center justify-center rounded-[16px] bg-white text-2xl text-cgreen"><i class="ph-fill ph-map-pin"></i></span>
+          <p class="pt-6 text-[15px] font-semibold text-cgreen">{$_('contact.locate')}</p>
+          <p class="pt-1 font-display text-[24px] font-bold leading-tight">{$_('contact.locateText')}</p>
+          <div class="flex flex-wrap gap-2 pt-5">
+            <a href={LINKS.graines} target="_blank" rel="noopener" class="rounded-full bg-white px-4 py-2 text-[15px] font-semibold transition-colors hover:bg-cgreen hover:text-white">{$_('contact.seeGraines')} ↗</a>
+            <a href={LINKS.plantes} target="_blank" rel="noopener" class="rounded-full bg-white px-4 py-2 text-[15px] font-semibold transition-colors hover:bg-cgreen hover:text-white">{$_('contact.seePlantes')} ↗</a>
           </div>
         </li>
-        <li class="border-b border-ink/15 py-7">
-          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink/50"><i class="ph-bold ph-phone text-moss"></i>{$_('contact.phone')}</p>
-          <a href={TEL_1_HREF} class="t-link block pt-3 font-display text-2xl !font-normal tracking-tight">{TEL_1}</a>
-          <a href={TEL_2_HREF} class="t-link block font-display text-2xl !font-normal tracking-tight">{TEL_2}</a>
-          <p class="pt-2 text-sm text-ink/60">{$_('contact.phoneText')}</p>
+        <li class="rounded-[32px] bg-sunsoft p-7">
+          <span class="flex size-12 items-center justify-center rounded-[16px] bg-white text-2xl text-cbrown"><i class="ph-fill ph-phone"></i></span>
+          <p class="pt-6 text-[15px] font-semibold text-cbrown">{$_('contact.phone')}</p>
+          <a href={TEL_1_HREF} class="block pt-1 font-display text-[24px] font-bold leading-tight hover:underline">{TEL_1}</a>
+          <a href={TEL_2_HREF} class="block font-display text-[24px] font-bold leading-tight hover:underline">{TEL_2}</a>
+          <p class="pt-2 font-serif text-[17px] italic text-ink/70">{$_('contact.phoneText')}</p>
         </li>
-        <li class="border-b border-ink/15 py-7">
-          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-ink/50"><i class="ph-bold ph-envelope-simple text-moss"></i>{$_('contact.email')}</p>
-          <a href="mailto:{EMAIL}" class="t-link block break-all pt-3 font-display text-2xl !font-normal tracking-tight">{EMAIL}</a>
-          <p class="pt-2 text-sm text-ink/60">{$_('contact.emailText')}</p>
+        <li class="rounded-[32px] bg-claysoft p-7">
+          <span class="flex size-12 items-center justify-center rounded-[16px] bg-white text-2xl text-clay"><i class="ph-fill ph-envelope-simple"></i></span>
+          <p class="pt-6 text-[15px] font-semibold text-clay">{$_('contact.email')}</p>
+          <a href="mailto:{EMAIL}" class="block break-all pt-1 font-display text-[24px] font-bold leading-tight hover:underline">{EMAIL}</a>
+          <p class="pt-2 font-serif text-[17px] italic text-ink/70">{$_('contact.emailText')}</p>
         </li>
       </ul>
-      <div class="mt-8"><SitesMap /></div>
     </div>
 
     <!-- formulaire -->
-    <div class="pat-paper col-span-12 rounded-[32px] bg-cream p-6 sm:p-10 lg:col-span-7 lg:p-12">
-      <h2 class="t-h2 pb-10">{$_('contact.formTitle')}</h2>
+    <div class="col-span-12 rounded-[32px] bg-cream p-6 sm:p-10 lg:col-span-7 lg:p-12 border border-line">
+      <h2 class="t-h3 pb-8">{$_('contact.formTitle')}</h2>
 
       {#if status === 'sent'}
         <p class="mb-6 flex items-start gap-2 rounded-2xl bg-sage px-4 py-3 font-semibold text-forest" role="status">
@@ -110,6 +120,18 @@
           <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
             <label>Website <input bind:value={honeypot} name="website" tabindex="-1" autocomplete="off" /></label>
           </div>
+          <fieldset class="col-span-12">
+            <legend class="pb-3 text-[15px] font-semibold">{$_('contact.fSujet')}</legend>
+            <div class="flex flex-wrap gap-2">
+              {#each list('contact.sujets') as o}
+                <label class="cursor-pointer">
+                  <input type="radio" name="sujet" value={o} bind:group={$form.sujet} class="peer sr-only" />
+                  <span class="block rounded-full border border-line bg-white px-4 py-2 text-[15px] transition-colors hover:border-ink/30 peer-checked:border-cgreen peer-checked:bg-cgreen peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-moss/40">{o}</span>
+                </label>
+              {/each}
+            </div>
+          </fieldset>
+
           <div class="col-span-12 lg:col-span-6">
             <div class="fl" class:is-invalid={$errors.nom}>
               <input bind:value={$form.nom} id="c-nom" name="nom" type="text" autocomplete="name" placeholder=" " aria-invalid={!!$errors.nom} />
@@ -144,6 +166,40 @@
             {/if}
           </div>
 
+          <div class="col-span-12 lg:col-span-6">
+            <label class="sr-only" for="c-profil">{$_('contact.fProfil')}</label>
+            <div class="relative">
+              <select id="c-profil" name="profil" bind:value={$form.profil}
+                class="w-full appearance-none rounded-2xl border border-line bg-white px-4 py-4 pr-10 outline-none transition-colors focus:border-moss {$form.profil ? 'text-ink' : 'text-ink/50'}">
+                <option value="">{$_('contact.fProfil')}</option>
+                {#each list('contact.profils') as o}<option value={o} class="text-ink">{o}</option>{/each}
+              </select>
+              <i class="ph-bold ph-caret-down pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink/50"></i>
+            </div>
+          </div>
+
+          <div class="col-span-12 lg:col-span-6">
+            <div class="fl">
+              <input bind:value={$form.ville} id="c-ville" name="ville" type="text" autocomplete="address-level2" placeholder=" " />
+              <label for="c-ville">{$_('contact.fVille')}</label>
+              <span class="fl-line"></span>
+            </div>
+          </div>
+
+          <fieldset class="col-span-12">
+            <legend class="pb-3 text-[15px] font-semibold">{$_('contact.fPref')}</legend>
+            <div class="flex flex-wrap gap-2">
+            {#each list('contact.prefs') as o, i}
+              <label class="cursor-pointer">
+                <input type="radio" name="pref" value={o} bind:group={$form.pref} class="peer sr-only" />
+                <span class="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[15px] transition-colors hover:border-ink/30 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-moss/40">
+                  <i class="ph-fill {['ph-whatsapp-logo', 'ph-phone', 'ph-envelope-simple'][i]}"></i>{o}
+                </span>
+              </label>
+            {/each}
+            </div>
+          </fieldset>
+
           <div class="col-span-12">
             <div class="fl" class:is-invalid={$errors.message}>
               <textarea bind:value={$form.message} id="c-message" name="message"  placeholder=" " aria-invalid={!!$errors.message}></textarea>
@@ -156,8 +212,8 @@
           </div>
 
           <div class="col-span-12 flex flex-wrap gap-3">
-            <button type="submit" disabled={$submitting || status === 'sending'} class="btn-primary disabled:opacity-60" use:magnetic>
-              {status === 'sending' ? $_('contact.sending') : $_('contact.sendEmail')}<span class="btn-ico"><i class="ph-bold ph-paper-plane-tilt"></i></span>
+            <button type="submit" disabled={$submitting || status === 'sending'} class="btn-primary disabled:opacity-60">
+              {status === 'sending' ? $_('contact.sending') : $_('contact.sendEmail')}<i class="ph-bold ph-paper-plane-tilt"></i>
             </button>
             <button type="button" onclick={whatsappSend} class="btn-ghost">
               <i class="ph-fill ph-whatsapp-logo text-lg text-[#25D366]"></i>

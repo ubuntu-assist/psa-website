@@ -12,7 +12,7 @@
       in:fly={{ y: 24, duration: 450 }}
       out:fade={{ duration: 200 }}
       class="pointer-events-auto flex max-w-[340px] items-start gap-3 rounded-2xl px-4 py-3 text-sm font-semibold shadow-[0_20px_40px_-20px_rgba(10,36,18,.6)] {t.kind ===
-      'error'
+ 'error'
         ? 'bg-clay text-paper'
         : 'bg-forest text-paper'}"
     >

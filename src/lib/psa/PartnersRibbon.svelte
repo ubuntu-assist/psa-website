@@ -1,4 +1,5 @@
 <script>
+  import SectionHead from './SectionHead.svelte';
   import { _ } from 'svelte-i18n';
   import { getPartners } from '$lib/content.js';
 
@@ -10,35 +11,32 @@
   }));
 </script>
 
-<section id="partenaires" class="pat-woven relative scroll-mt-24 overflow-hidden bg-sage py-20 md:py-28">
-  <div class="container mb-16 grid grid-cols-12 items-end gap-y-8 lg:gap-x-8">
-    <div class="col-span-12 lg:col-span-7">
-      <h2 class="t-h2">{$_('partenaires.title')}</h2>
-    </div>
-    <div class="col-span-12 lg:col-span-4 lg:col-start-9">
-      <p class="t-lead">{$_('partenaires.para')}</p>
-      <a href="/partenaires" class="btn-primary mt-6">
-        {$_('partenaires.cta')}<span class="btn-ico"><i class="ph-bold ph-arrow-right"></i></span>
+<section id="partenaires" class="scroll-mt-24 pb-20 md:pb-28">
+  <div class="panel relative bg-sage py-20 md:py-28">
+  <div class="container mb-14 grid grid-cols-12 items-end gap-y-8 lg:gap-x-8">
+    <SectionHead class="col-span-12" label={$_('partenaires.kicker')} title={$_('partenaires.title')} intro={$_('partenaires.para')}>
+      <a href="/partenaires" class="btn-primary">
+        {$_('partenaires.cta')}<i class="ph-bold ph-arrow-right"></i>
       </a>
-    </div>
+    </SectionHead>
   </div>
 
-  <div class="relative">
+  <div class="relative [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]">
     <!-- band 1 -->
     <div
-      class="flex translate-y-1/2 rotate-[7deg] scale-110 overflow-hidden border-y border-ink/15 bg-paper"
+      class="flex overflow-hidden"
     >
-      <div class="ribbon-track flex w-max shrink-0 px-2">
+      <div class="ribbon-track flex w-max shrink-0 gap-3 pr-3">
         {#each bands[0].items as p, i}
           <span
-            class="flex items-center justify-center gap-3 px-5 py-3 text-n900 transition-colors hover:bg-cream md:gap-4 md:py-4"
+            class="flex h-20 w-[150px] items-center justify-center rounded-[20px] bg-white px-4 md:h-24 md:w-[180px]"
             aria-hidden={i >= bands[0].count ? 'true' : undefined}
           >
             <img
               src={p.logo}
               alt={i >= bands[0].count ? '' : p.name}
               title={p.name}
-              class="h-12 w-auto max-w-[160px] object-contain md:h-16"
+              class="max-h-12 w-auto max-w-full object-contain md:max-h-14"
             />
           </span>
         {/each}
@@ -47,24 +45,25 @@
 
     <!-- band 2 (crosses the first, scrolls the other way) -->
     <div
-      class="flex -translate-y-1/2 -rotate-[7deg] scale-110 overflow-hidden border-y border-ink/15 bg-paper"
+      class="mt-3 flex overflow-hidden"
     >
-      <div class="ribbon-track ribbon-track--rev flex w-max shrink-0 px-2">
+      <div class="ribbon-track ribbon-track--rev flex w-max shrink-0 gap-3 pr-3">
         {#each bands[1].items as p, i}
           <span
-            class="flex items-center justify-center gap-3 px-5 py-3 text-n900 transition-colors hover:bg-cream md:gap-4 md:py-4"
+            class="flex h-20 w-[150px] items-center justify-center rounded-[20px] bg-white px-4 md:h-24 md:w-[180px]"
             aria-hidden={i >= bands[1].count ? 'true' : undefined}
           >
             <img
               src={p.logo}
               alt={i >= bands[1].count ? '' : p.name}
               title={p.name}
-              class="h-12 w-auto max-w-[160px] object-contain md:h-16"
+              class="max-h-12 w-auto max-w-full object-contain md:max-h-14"
             />
           </span>
         {/each}
       </div>
     </div>
+  </div>
   </div>
 </section>
 

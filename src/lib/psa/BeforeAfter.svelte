@@ -9,7 +9,7 @@
 </script>
 
 <figure>
-  <div class="relative aspect-[4/3] select-none overflow-hidden rounded-[28px] bg-cream">
+  <div class="relative aspect-[4/3] select-none overflow-hidden rounded-[24px] bg-cream border border-line">
     <img src={after} alt="{alt} — {$_('results.after')}" loading="lazy" class="absolute inset-0 h-full w-full object-cover" draggable="false" />
     <img
       src={before}
@@ -19,8 +19,8 @@
       style="clip-path: inset(0 {100 - pos}% 0 0)"
       draggable="false"
     />
-    <span class="absolute left-4 top-4 rounded-full bg-paper/90 px-3 py-1 text-xs font-bold backdrop-blur">{$_('results.before')}</span>
-    <span class="absolute right-4 top-4 rounded-full bg-sun px-3 py-1 text-xs font-bold">{$_('results.after')}</span>
+    <span class="absolute left-4 top-4 rounded-full bg-paper/90 px-3 py-1 text-sm font-bold backdrop-blur">{$_('results.before')}</span>
+    <span class="absolute right-4 top-4 rounded-full bg-sun px-3 py-1 text-sm font-bold">{$_('results.after')}</span>
 
     <!-- handle -->
     <span class="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-paper" style="left:{pos}%" aria-hidden="true">

@@ -79,31 +79,52 @@ recentrer. Les 8 témoignages sont dans l'i18n ; les portraits cyclent sur
 - **French is the default.** The `LangSwitch` (flag buttons, flags from
   **flagcdn.com**) in the navbar sets the locale, persists it to `localStorage`
   (`psa-lang`) and updates `<html lang>`. English is opt-in and then remembered.
-- Blog `[slug]` routes are prerendered from `data.js` `posts` (slugs are language-neutral
-  IDs); the article body comes from the active locale's `posts` array.
+- Blog `[slug]` routes are prerendered from the CMS posts (slugs are language-neutral); both
+  languages' article bodies are in the page and the active locale picks one.
 
-### Content editing (CMS) — `/admin`
+### Content editing (CMS) — Sanity
 
-The PSA team edits content at **https://www.psa.com/admin** with [Sveltia CMS](https://sveltiacms.app)
-(a Decap-compatible CMS that runs in the browser). Every save is a commit on GitHub
-(`ubuntu-assist/psa-website`, branch `master`); Vercel then rebuilds the site in 1–2 minutes.
+Content is managed in [Sanity](https://www.sanity.io). The editing app (« Studio ») is in `studio/`,
+in French, with every text field in **French (required) and English (optional, falls back to French)**
+via `sanity-plugin-internationalized-array`. Icons come from `@sanity/icons`.
 
-| In the CMS | File | Shown on |
-| --- | --- | --- |
-| Blog (one entry per article, Markdown body, FR/EN) | `src/content/blog/*.json` | `/blog`, `/blog/[slug]`, home « Actualités », sitemap |
-| Équipe | `src/content/team.json` | `/a-propos` |
-| Partenaires (institutional / technical, logo + optional website) | `src/content/partners.json` | `/partenaires`, home ribbon |
-| Médiathèque (documents, photos, YouTube videos) | `src/content/mediatheque.json` | `/mediatheque` |
-| Calendrier des semis (crops × months) | `src/content/calendar.json` | `/calendrier`, home « Que semer ce mois-ci ? » |
+| In the Studio | Shown on |
+| --- | --- |
+| Articles du blog (rich text, cover image, comments on/off) | `/blog`, `/blog/[slug]`, home « Actualités », sitemap |
+| Commentaires (all / flagged / hidden — moderate here) | comment section of each article |
+| Médiathèque (documents + PDF, photos, YouTube videos) | `/mediatheque` |
+| Produits | `/produits`, catalogue |
+| Calendrier des semis (crops × months) | `/calendrier`, home « Que semer ce mois-ci ? » |
+| Équipe, Partenaires, Histoire | `/a-propos`, `/partenaires`, home ribbon |
+| Réglages du site (team photo, calendar intro, rainfall) | `/a-propos`, `/calendrier` |
 
-- Files use Sveltia's `single_file` i18n layout (`{ "fr": {…}, "en": {…} }`); `src/lib/content.js`
-  loads them and falls back to French for anything left empty in English.
-- Uploads go to `static/assets/images/psa/uploads/`. Config: `static/admin/config.yml`.
-- **Sign-in:** « Sign In with GitHub » uses this site's own OAuth endpoints (`/api/auth`,
-  `/api/auth/callback`). Create a GitHub OAuth App (callback `https://www.psa.com/api/auth/callback`)
-  and set `GITHUB_OAUTH_ID` / `GITHUB_OAUTH_SECRET` in Vercel. Each editor needs a GitHub account
-  with write access to the repository. « Sign In Using Access Token » works without the OAuth App.
-- UI chrome text (buttons, headings, page copy) still lives in `src/lib/i18n/messages/{fr,en}.js`.
+How it fits together:
+
+- Pages are still **prerendered**: `src/lib/server/cms.js` fetches everything once at build time
+  (`(psa)/+layout.server.js`), article bodies per page. Without `SANITY_PROJECT_ID` it reads the old
+  `src/content/*.json` files, so the site also builds offline.
+- **Publishing → rebuild:** in Vercel create a Deploy Hook (Settings → Git → Deploy Hooks), then in
+  sanity.io/manage → API → Webhooks add it (dataset `production`, trigger on create/update/delete,
+  filter `!(_type in ["comment", "commentVote", "postViews"])` so comments don't trigger builds).
+  The site updates 1–2 minutes after « Publier ».
+- **Views and comments** are live (serverless `/api/blog/*`, `/api/comments/*`) and stored in Sanity
+  with `SANITY_API_WRITE_TOKEN`. One view per browser per day, bots ignored. Comments: Markdown-lite,
+  votes (one per reader), one level of replies, author can edit for 15 min / delete (token kept in
+  their browser), « Signaler » puts the comment in Studio → Commentaires → Signalés; set its status
+  to « Masqué » to hide it. In `npm run dev` without a token they go to `.data/community.json`.
+
+Setup (once):
+
+1. `cd studio && npx sanity login && npx sanity init --env` (or create a project at sanity.io/manage)
+   and put the project id in `studio/.env` (`SANITY_STUDIO_PROJECT_ID`) and the site's `.env` /
+   Vercel env (`SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_WRITE_TOKEN`, `COMMUNITY_SALT`).
+2. sanity.io/manage → API → CORS origins: add `http://localhost:3333` and the Studio URL.
+3. Import the current content and images: `npm run sanity:import` (safe to re-run; `--dry-run` to preview).
+4. Deploy the Studio: `cd studio && npm run deploy` → `https://psa-semences.sanity.studio`
+   (or run it locally with `npm run studio`). Invite editors in sanity.io/manage → Members.
+5. Add the webhook above.
+
+UI chrome text (buttons, headings, page copy) still lives in `src/lib/i18n/messages/{fr,en}.js`.
 
 ### SEO & link previews
 

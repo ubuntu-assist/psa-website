@@ -18,7 +18,7 @@ const CARDS = [
   { key: 'alimentation-sante', kicker: 'Plan Santé Assurée', title: 'Alimentation &', em: 'santé naturelle', sub: 'Tisanes, miel, CHARVAS, naturopathie et équipements.', photo: 'home_one_contact_img.jpg' },
   { key: 'a-propos', kicker: 'Depuis 2014', title: 'Une entreprise ancrée en', em: 'Afrique centrale', sub: 'Vision, mission, valeurs, certifications et équipe.', photo: 'psa/photos/equipe-psa.jpg' },
   { key: 'stage', kicker: 'Encadrement des stagiaires', title: 'Stages &', em: 'formation', sub: 'Apprenez le métier sur le terrain, aux côtés de nos équipes.', photo: 'fixed_price_service_img.jpg' },
-  { key: 'contact', kicker: 'WhatsApp · Téléphone · Email', title: 'Parlons de', em: 'votre projet', sub: '+237 690 81 08 73 · contact@psa.com', photo: 'psa/photos/hero-farmer-1200.jpg' },
+  { key: 'contact', kicker: 'WhatsApp · Téléphone · Email', title: 'Parlons de', em: 'votre projet', sub: '+237 690 81 08 73 · contact@groupe-psa.tech', photo: 'psa/photos/hero-farmer-1200.jpg' },
   { key: 'partenaires', kicker: 'Institutionnels & techniques', title: 'Nos', em: 'partenaires', sub: 'Institutions, universités, ONG et entreprises qui avancent avec nous.', photo: 'psa/stock/secteur-formation.jpg' },
   { key: 'actions-sociales', kicker: 'Engagement communautaire', title: 'Nos actions', em: 'sociales', sub: '1,2 t de semences données · 350 stagiaires encadrés gratuitement.', photo: 'psa/stock/action-dons.jpg' },
   { key: 'mediatheque', kicker: 'Documents · Photos · Vidéos', title: 'Bibliothèque &', em: 'médiathèque', sub: 'Certificats, photos et vidéos de la pépinière.', photo: 'psa/stock/secteur-rural.jpg' },
@@ -27,21 +27,21 @@ const CARDS = [
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const html = (c) => `<!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Manrope:wght@500;700&family=JetBrains+Mono:wght@500&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&display=block" rel="stylesheet">
 <style>
   *{margin:0;box-sizing:border-box}
-  body{width:1200px;height:630px;background:#F4EDE2;font-family:Manrope,sans-serif;color:#0A2412;overflow:hidden;position:relative}
-  .grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(10,36,18,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(10,36,18,.07) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 0% 0%,#000 30%,transparent 80%)}
+  body{width:1200px;height:630px;background:#FAF9F7;font-family:Figtree,sans-serif;color:#1A1A1A;overflow:hidden;position:relative}
+  .grid{display:none;position:absolute;inset:0;background-image:linear-gradient(to right,rgba(10,36,18,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(10,36,18,.07) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 0% 0%,#000 30%,transparent 80%)}
   .text{position:absolute;left:64px;top:56px;bottom:56px;width:600px;display:flex;flex-direction:column}
-  .brand{display:flex;align-items:center;gap:14px;font-family:Fraunces,serif;font-size:24px}
+  .brand{display:flex;align-items:center;gap:14px;font-weight:700;font-size:24px}
   .brand img{width:56px;height:56px}
-  .kicker{margin-top:auto;font-family:'JetBrains Mono',monospace;font-size:17px;letter-spacing:2.5px;text-transform:uppercase;color:#1B8A3D}
-  h1{margin-top:18px;font-family:Fraunces,serif;font-weight:400;font-size:${'$'}{SIZE}px;line-height:1;letter-spacing:-2px;font-variation-settings:'opsz' 144}
-  h1 em{color:#1B8A3D}
-  p{margin-top:22px;font-size:24px;line-height:1.35;color:rgba(10,36,18,.72);max-width:540px}
+  .kicker{margin-top:auto;align-self:flex-start;border:1px solid #EAEAEA;background:#fff;border-radius:999px;padding:6px 18px;font-weight:600;font-size:19px;color:#1A1A1A}
+  h1{margin-top:22px;font-weight:700;font-size:${'$'}{SIZE}px;line-height:1.02;letter-spacing:-2px}
+  h1 em{color:#1B8A3D;font-style:normal}
+  p{margin-top:22px;font-family:Georgia,serif;font-style:italic;font-size:26px;line-height:1.35;color:#1A1A1A;max-width:540px}
   .url{margin-top:28px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}
   .bar{display:flex}.bar i{display:block;height:6px;border-radius:3px}
-  .photo{position:absolute;right:56px;top:56px;bottom:56px;width:440px;border-radius:220px 220px 36px 36px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(10,36,18,.5)}
+  .photo{position:absolute;right:56px;top:56px;bottom:56px;width:440px;border-radius:36px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(10,36,18,.5)}
   .photo img{width:100%;height:100%;object-fit:cover}
   .sun{position:absolute;right:420px;bottom:40px;width:120px;height:120px;border-radius:60px;background:#FDC500;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 40px -20px rgba(10,36,18,.5)}
   .sun img{width:76px}

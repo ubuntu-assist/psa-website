@@ -11,7 +11,7 @@
 
 <section class="pt-16 md:pt-24">
   <div class="container">
-    <p class="font-label text-sm text-ink/50">{$page.status}</p>
+    <p class="text-sm text-ink/50">{$page.status}</p>
     <h1 class="t-h1 max-w-[900px] pt-4">{$_(missing ? 'notFound.title' : 'notFound.errorTitle')}</h1>
     <p class="t-lead max-w-[560px] pt-6">{$_(missing ? 'notFound.text' : 'notFound.errorText')}</p>
     <div class="flex flex-wrap gap-3 pt-10">

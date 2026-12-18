@@ -1,4 +1,5 @@
 <script>
+  import SectionHead from '$lib/psa/SectionHead.svelte';
   import { _, json } from 'svelte-i18n';
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import { reveal } from '$lib/psa/reveal.js';
@@ -28,33 +29,30 @@
 />
 
 <section class="s-pad">
-  <div class="container grid grid-cols-12 gap-y-10 lg:gap-x-10 lg:gap-16">
-    <div class="col-span-12 lg:col-span-6" use:reveal>
-      <h2 class="t-h2">{$_('santePage.para2Title')}</h2>
-    </div>
-    <div class="col-span-12 lg:col-span-5 lg:col-start-8" use:reveal={{ delay: 100 }}>
-      <p class="t-lead">{$_('santePage.para2')}</p>
+  <div class="container">
+    <SectionHead label={$_('santeTeaser.kicker')} title={$_('santePage.para2Title')} intro={$_('santePage.para2')} />
+    <div class="grid grid-cols-12 gap-x-8">
+    <div class="col-span-12 md:col-span-9 md:col-start-4" use:reveal={{ delay: 100 }}>
       <ul class="flex flex-wrap gap-2 pt-8">
         {#each santeList as s}
-          <li class="flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2 text-sm font-semibold">
-            <i class="ph-fill ph-leaf text-moss"></i>{s}
-          </li>
+          <li class="rounded-full border border-line px-4 py-2 text-[15px] font-semibold">{s}</li>
         {/each}
       </ul>
       <a href={waSante} target="_blank" rel="noopener" class="btn-primary mt-10">
         <i class="ph-fill ph-whatsapp-logo text-lg"></i>{$_('santePage.ctaCatalog')}
       </a>
     </div>
+    </div>
   </div>
 </section>
 
-<section class="s-pad pat-paper bg-cream">
+<section class="s-pad">
   <div class="container">
-    <h2 class="t-h2" use:reveal>{$_('santePage.whatTitle')}</h2>
+    <SectionHead label={$_('labels.offre')} title={$_('santePage.whatTitle')} />
     <ul class="grid gap-4 pt-14 sm:grid-cols-2 lg:grid-cols-4">
       {#each produits as p, i}
-        <li class="group flex flex-col overflow-hidden rounded-[28px] {tones[i]} p-2.5" use:reveal={{ delay: i * 80 }}>
-          <div class="relative aspect-[4/5] overflow-hidden rounded-[20px]">
+        <li class="group flex flex-col overflow-hidden rounded-[24px] {tones[i]} p-2.5" use:reveal={{ delay: i * 80 }}>
+          <div class="relative aspect-[4/5] overflow-hidden rounded-[24px]">
             <img src="/assets/images/{p.image}" alt={p.titre} loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
             <span class="absolute left-3 top-3 flex size-10 items-center justify-center rounded-full bg-paper/90 text-lg text-forest backdrop-blur">
               <i class="ph-bold {p.icon}"></i>
@@ -71,12 +69,12 @@
     <ul class="grid gap-4 pt-4 md:grid-cols-3">
       {#each related as c, i}
         <li use:reveal={{ delay: i * 80 }}>
-          <a href="/produits#{c.slug}" class="group flex items-center justify-between gap-4 rounded-[22px] bg-paper p-6 transition-colors hover:bg-forest hover:text-paper">
+          <a href="/produits#{c.slug}" class="group flex items-center justify-between gap-4 rounded-[24px] bg-paper p-6 transition-colors hover:bg-forest hover:text-paper">
             <span>
-              <span class="block font-display text-xl tracking-tight">{c.titre}</span>
+              <span class="block font-display font-semibold text-xl tracking-tight">{c.titre}</span>
               <span class="block pt-1 text-sm opacity-60">{c.accroche}</span>
             </span>
-            <i class="ph-bold ph-arrow-up-right text-xl transition-transform group-hover:rotate-45"></i>
+            <i class="ph-bold ph-arrow-up-right text-xl transition-transform"></i>
           </a>
         </li>
       {/each}

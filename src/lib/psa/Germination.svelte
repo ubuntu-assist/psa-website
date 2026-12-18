@@ -10,7 +10,7 @@
 
 <figure class="max-w-[760px] {cls}">
   <img src={glyph('germination')} alt="" class="w-full" loading="lazy" />
-  <figcaption class="grid grid-cols-4 gap-1 pt-3 text-center text-xs font-semibold sm:text-sm">
+  <figcaption class="grid grid-cols-4 gap-1 pt-3 text-center text-sm font-semibold sm:text-sm">
     {#each PHASES as p}
       <span class="flex flex-col items-center gap-1.5">
         <span class="size-2.5 rounded-full {PHASE_STYLE[p]}"></span>{$_('calendar.phases.' + p)}

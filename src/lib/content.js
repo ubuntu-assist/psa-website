@@ -1,21 +1,17 @@
-// Editable content (managed in the CMS at /admin, stored in src/content/*.json).
-// Files use Sveltia's `single_file` i18n structure: { fr: {...}, en: {...} }.
-// `localize` deep-merges the requested locale over French, so any field left empty in
-// English (or stored only in the default locale) falls back to the French value.
-import { marked } from 'marked';
-import team from '../content/team.json';
-import partners from '../content/partners.json';
-import mediatheque from '../content/mediatheque.json';
-import calendar from '../content/calendar.json';
-import history from '../content/history.json';
+// Site content (blog, médiathèque, équipe, partenaires, calendrier, histoire, produits).
+// Managed in Sanity (see studio/) and loaded once per build by src/lib/server/cms.js,
+// then handed to this module by the (psa) layout through `setContent()`. Every entry is
+// bilingual { fr, en }: `localize` deep-merges the requested locale over French, so any
+// field left empty in English falls back to the French value.
 
-const productFiles = /** @type {Record<string, any>} */ (
-  import.meta.glob('../content/products/*.json', { eager: true, import: 'default' })
-);
-
-const blogFiles = /** @type {Record<string, any>} */ (
-  import.meta.glob('../content/blog/*.json', { eager: true, import: 'default' })
-);
+/** @type {import('$lib/server/cms.js').Content | null} */
+let C = null;
+/** called by the (psa) layout with the build-time snapshot @param {any} content */
+export const setContent = (content) => void (C = content);
+const need = () => {
+  if (!C) throw new Error('content not loaded — setContent() must run first (src/routes/(psa)/+layout.svelte)');
+  return C;
+};
 
 /** @param {string | null | undefined} l */
 export const lang = (l) => (String(l || 'fr').startsWith('en') ? 'en' : 'fr');
@@ -51,19 +47,10 @@ export function localize(data, locale) {
 
 /** all posts, newest first. @param {string | null | undefined} locale @returns {Post[]} */
 export function getPosts(locale) {
-  return Object.entries(blogFiles)
-    .map(([path, file]) => ({
-      slug: path.split('/').pop()?.replace(/\.json$/, '') || '',
-      ...localize(file, locale)
-    }))
+  return need()
+    .posts.map((p) => ({ slug: p.slug, body: '', ...localize(p, locale) }))
     .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
-
-/** slugs, for prerendering and the sitemap */
-export const postSlugs = () => getPosts('fr').map((p) => ({ slug: p.slug, date: p.date }));
-
-/** @param {string} md */
-export const renderMarkdown = (md) => /** @type {string} */ (marked.parse(md || '', { async: false }));
 
 /** @param {string} iso @param {string | null | undefined} locale */
 export const formatDate = (iso, locale) =>
@@ -76,26 +63,26 @@ export const formatDate = (iso, locale) =>
 /* ── team / partners / médiathèque / calendar ── */
 
 /** @param {string | null | undefined} locale @returns {{ groupPhoto: string, members: {name:string, role:string, photo:string, bio?:string}[] }} */
-export const getTeam = (locale) => localize(team, locale);
+export const getTeam = (locale) => localize(need().team, locale);
 
 /** @returns {{ institutional: {name:string, logo:string, url?:string}[], technical: {name:string, logo:string, url?:string}[] }} */
-export const getPartners = () => partners;
+export const getPartners = () => need().partners;
 
 /**
  * @param {string | null | undefined} locale
  * @returns {{ docs: {title:string, text:string, file:string}[], photos: {image:string, caption:string}[], videos: {title:string, url:string}[] }}
  */
-export const getMediatheque = (locale) => localize(mediatheque, locale);
+export const getMediatheque = (locale) => localize(need().mediatheque, locale);
 
 /**
  * @typedef {{ name: string, category: string, sow: number[], nursery: number[], plant: number[],
  *   harvest: number[], tip: string }} Crop
  */
 /** @param {string | null | undefined} locale @returns {{ intro: string, crops: Crop[], rainfall?: number[] }} */
-export const getCalendar = (locale) => localize(calendar, locale);
+export const getCalendar = (locale) => localize(need().calendar, locale);
 
 /** @param {string | null | undefined} locale @returns {{ milestones: {year:string, title:string, text:string, image?:string}[] }} */
-export const getHistory = (locale) => localize(history, locale);
+export const getHistory = (locale) => localize(need().history, locale);
 
 /**
  * @typedef {{ slug: string, name: string, category: string, description: string, unit?: string,
@@ -104,7 +91,7 @@ export const getHistory = (locale) => localize(history, locale);
  */
 /** catalogue products, by category order then name. @param {string | null | undefined} locale @returns {Product[]} */
 export function getProducts(locale) {
-  return Object.entries(productFiles)
-    .map(([path, file]) => ({ slug: path.split('/').pop()?.replace(/\.json$/, '') || '', ...localize(file, locale) }))
+  return need()
+    .products.map((p) => ({ slug: p.slug, ...localize(p, locale) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

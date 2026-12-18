@@ -6,7 +6,11 @@
   import Toasts from '$lib/psa/Toasts.svelte';
   import { SITE_URL, BUSINESS, TEL_1, TEL_2, EMAIL, LINKS } from '$lib/psa/data.js';
 
-  let { children } = $props();
+  import { setContent } from '$lib/content.js';
+
+  let { data, children } = $props();
+  // must run before the children render: they read content synchronously
+  setContent(data.content);
 
   // Site-wide structured data: the business (Google Maps / local results) + the website.
   const business = {
@@ -66,9 +70,8 @@
 
 <div class="psa min-h-screen">
   <Navbar />
-  <!-- the page ends on a rounded edge and slides up off the footer (sticky footer reveal);
-       overflow-clip (not hidden) keeps the sticky elements inside working -->
-  <main class="relative z-10 overflow-clip rounded-b-[36px] bg-paper shadow-[0_40px_80px_-30px_rgba(10,36,18,0.45)] md:rounded-b-[64px]">
+  <!-- overflow-clip (not hidden) keeps the sticky elements inside working -->
+  <main class="relative overflow-clip bg-paper">
     {@render children()}
   </main>
   <Footer />

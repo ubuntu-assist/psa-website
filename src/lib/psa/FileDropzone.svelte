@@ -63,8 +63,8 @@
     <button
       type="button"
       class="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-colors {dragging
-        ? 'border-g400 bg-g50'
-        : 'border-ink/15 bg-paper hover:border-g400'}"
+ ? 'border-g400 bg-g50'
+        : 'border-line bg-paper hover:border-g400'}"
       ondragover={(e) => {
         e.preventDefault();
         dragging = true;
@@ -75,7 +75,7 @@
     >
       <i class="ph ph-upload-simple text-3xl text-g400"></i>
       <p class="text-sm font-medium">{hint || $_('stage.fCvFileHint')}</p>
-      <p class="text-xs text-n300">PDF, DOC, DOCX — {maxSizeMb} Mo max</p>
+      <p class="text-sm text-n300">PDF, DOC, DOCX — {maxSizeMb} Mo max</p>
     </button>
   {:else}
     <div class="flex items-center justify-between gap-3 rounded-xl border border-g75 bg-g50 p-3">
@@ -83,7 +83,7 @@
         <i class="ph-fill ph-file-text text-2xl text-g400"></i>
         <div class="overflow-hidden">
           <p class="truncate text-sm font-medium">{file.name}</p>
-          <p class="text-xs text-n300">{fmtSize(file.size)}</p>
+          <p class="text-sm text-n300">{fmtSize(file.size)}</p>
         </div>
       </div>
       <button

@@ -47,10 +47,10 @@
   });
 </script>
 
-<figure class="overflow-hidden rounded-[28px] border border-ink/10 bg-paper">
+<figure class="overflow-hidden rounded-[24px] border border-line bg-paper">
   <figcaption class="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-5 md:px-8 md:pt-7">
     <span class="t-h4">{$_('calendar.rainTitle')}</span>
-    <span class="font-label text-xs uppercase tracking-[0.12em] text-ink/50">
+    <span class="text-sm text-ink/50">
       {$_('calendar.rainTotal', { values: { total: total.toLocaleString(String($locale || 'fr').startsWith('en') ? 'en-GB' : 'fr-FR') } })}
     </span>
   </figcaption>
@@ -82,7 +82,7 @@
           <rect x={x - step / 2} y="0" width={step} height={H} fill="transparent" />
           <circle cx={x} cy={y} r={month === m ? 7 : 4.5} fill={month === m ? '#0F2E1F' : '#FBF8F2'} stroke="#1B8A3D" stroke-width="2.5"
             style="opacity:{shown ? 1 : 0}; transition: opacity .4s ease {0.15 * i}s" />
-          <text x={x} y={y - 16} text-anchor="middle" class="font-label" font-size="15" font-weight={month === m ? 700 : 500}
+          <text x={x} y={y - 16} text-anchor="middle" class="" font-size="15" font-weight={month === m ? 700 : 500}
             fill={month === m ? '#0A2412' : 'rgba(10,36,18,.55)'} style="opacity:{shown ? 1 : 0}; transition: opacity .4s ease {0.15 * i}s">{data[i]}</text>
           <!-- sun (dry) or rain (wet) glyph -->
           <g transform="translate({x - 10},{H - 40})" opacity={month === m ? 1 : 0.55}>
@@ -98,11 +98,11 @@
               {/each}
             {/if}
           </g>
-          <text x={x} y={H - 6} text-anchor="middle" class="font-label uppercase" font-size="13"
+          <text x={x} y={H - 6} text-anchor="middle" class="uppercase" font-size="13"
             fill={month === m ? '#0A2412' : 'rgba(10,36,18,.5)'} font-weight={month === m ? 700 : 500}>{monthName(m, $locale, 'short').slice(0, 3)}</text>
         </g>
       {/each}
     </svg>
   </div>
-  <p class="px-5 pb-5 text-xs text-ink/50 md:px-8">{$_('calendar.rainNote')}</p>
+  <p class="px-5 pb-5 text-sm text-ink/50 md:px-8">{$_('calendar.rainNote')}</p>
 </figure>

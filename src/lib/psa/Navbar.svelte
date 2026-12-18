@@ -3,13 +3,15 @@
   import { page } from '$app/stores';
   import { _ } from 'svelte-i18n';
   import { cubicInOut } from 'svelte/easing';
-  import { NAV, TEL_1, TEL_2, TEL_1_HREF, TEL_2_HREF, EMAIL, waAgri, socials } from './data.js';
+  import { fly } from 'svelte/transition';
+  import { NAV, TEL_1, TEL_2, TEL_1_HREF, TEL_2_HREF, waAgri, socials } from './data.js';
   import LangSwitch from './LangSwitch.svelte';
 
   let open = $state(false);
+  let drop = $state(false);
+  const topLinks = NAV.filter((l) => !l.mobileOnly && !l.group);
+  const groupLinks = NAV.filter((l) => l.group);
   let scrolled = $state(false);
-  // logo turns like a sun crossing the sky as the page scrolls (codrops/ContextAwareLogoAnimationScroll)
-  let spin = $state(0);
 
   /** @param {string} href */
   const isActive = (href) => {
@@ -17,12 +19,15 @@
     return href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
   };
 
+  const groupActive = $derived(groupLinks.some((g) => isActive(g.href)));
+  // close the dropdown on navigation
+  $effect(() => {
+    void $page.url.pathname;
+    drop = false;
+  });
+
   onMount(() => {
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const onScroll = () => {
-      scrolled = window.scrollY > 40;
-      if (!still) spin = (window.scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) * 180;
-    };
+    const onScroll = () => (scrolled = window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -44,69 +49,78 @@
   });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
+<svelte:window
+  onkeydown={(e) => e.key === 'Escape' && ((open = false), (drop = false))}
+  onclick={(e) => drop && !(/** @type {Element} */ (e.target)).closest('#nav-entreprise, [aria-controls="nav-entreprise"]') && (drop = false)}
+/>
 
-<!-- utility strip -->
-<div class="hidden bg-forest text-[13px] text-paper/80 md:block">
-  <div class="container flex items-center justify-between py-2">
-    <p class="flex items-center gap-2">
-      <span class="size-1.5 rounded-full bg-sun"></span>
-      {$_('hero.eyebrow')}
-    </p>
-    <div class="flex items-center gap-6">
-      <a href={TEL_1_HREF} class="flex items-center gap-2 hover:text-sun"><i class="ph ph-phone"></i>{TEL_1}</a>
-      <a href="mailto:{EMAIL}" class="flex items-center gap-2 hover:text-sun"
-        ><i class="ph ph-envelope-simple"></i>{EMAIL}</a
-      >
-    </div>
-  </div>
-</div>
-
-<header
-  class="sticky top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500 {scrolled ||
-  open
-    ? 'bg-paper/85 shadow-[0_1px_0_rgba(10,36,18,0.08)] backdrop-blur-xl'
-    : 'bg-paper'}"
->
-  <div class="container flex items-center justify-between gap-4 {scrolled ? 'py-3' : 'py-4'} transition-[padding] duration-500">
-    <a
-      href="/"
-      class="group shrink-0"
-      aria-label="{$_('brand.name')} ({$_('brand.short')})"
-      onclick={() => (open = false)}
-    >
-      <img
-        src="/assets/images/logo.png"
-        alt=""
-        class="h-12 w-auto transition-transform duration-700 ease-out xxl:h-14"
-        style="transform: rotate({spin}deg)"
-      />
+<!-- floating pill bar (after taramoney.com) -->
+<header class="sticky top-0 z-50 px-3 pt-3 md:px-6 md:pt-4">
+  <div
+    class="mx-auto flex max-w-[1400px] items-center justify-between gap-3 rounded-full border border-line bg-white/95 py-2 pl-4 pr-2 backdrop-blur-xl transition-shadow duration-500 md:pl-6 {scrolled || open
+      ? 'shadow-[0_12px_32px_-16px_rgba(26,26,26,0.25)]'
+      : 'shadow-[0_6px_24px_-18px_rgba(26,26,26,0.25)]'}"
+  >
+    <a href="/" class="shrink-0" aria-label="{$_('brand.name')} ({$_('brand.short')})" onclick={() => (open = false)}>
+      <img src="/assets/images/logo.png" alt="" class="h-10 w-auto md:h-11" />
     </a>
 
     <nav class="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex" aria-label="Menu">
-      {#each NAV.filter((l) => !l.mobileOnly) as l}
+      {#each topLinks as l, i}
         <a
           href={l.href}
           aria-current={isActive(l.href) ? 'page' : undefined}
-          class="nav-link relative whitespace-nowrap rounded-full px-2.5 py-2 text-[13.5px] font-semibold transition-colors duration-300 {isActive(
-            l.href
-          )
-            ? 'bg-sage text-forest'
-            : 'text-ink/70 hover:text-ink'}"
+          class="whitespace-nowrap rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors duration-300 {isActive(l.href)
+            ? 'bg-sage text-cgreen'
+            : 'text-ink hover:bg-paper'}"
         >
-          <span class="nav-link-text">{$_('nav.' + l.key)}</span>
+          {$_('nav.' + l.key)}
         </a>
+        {#if i === 0}
+          <!-- « L'entreprise » dropdown -->
+          <div class="relative" role="presentation" onpointerenter={(e) => e.pointerType === 'mouse' && (drop = true)} onpointerleave={(e) => e.pointerType === 'mouse' && (drop = false)}>
+            <button
+              type="button"
+              class="flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors duration-300 {groupActive
+                ? 'bg-sage text-cgreen'
+                : 'text-ink hover:bg-paper'}"
+              aria-expanded={drop}
+              aria-controls="nav-entreprise"
+              onclick={() => (drop = !drop)}
+            >
+              {$_('nav.entreprise')}<i class="ph-bold ph-caret-down text-xs transition-transform duration-300 {drop ? 'rotate-180' : ''}"></i>
+            </button>
+            {#if drop}
+              <div id="nav-entreprise" class="absolute left-1/2 top-full -translate-x-1/2 pt-3" transition:fly={{ y: 6, duration: 200 }}>
+                <ul class="w-[280px] rounded-[24px] border border-line bg-white p-2 shadow-[0_20px_40px_-20px_rgba(26,26,26,0.3)]">
+                  {#each groupLinks as g}
+                    <li>
+                      <a
+                        href={g.href}
+                        onclick={() => (drop = false)}
+                        aria-current={isActive(g.href) ? 'page' : undefined}
+                        class="flex items-center gap-3 rounded-[16px] p-2.5 text-[15px] font-medium transition-colors hover:bg-paper {isActive(g.href) ? 'text-cgreen' : ''}"
+                      >
+                        <span class="flex size-9 items-center justify-center rounded-[12px] bg-sage text-lg text-cgreen"><i class="ph-fill {g.icon}"></i></span>
+                        {$_('nav.' + g.key)}
+                      </a>
+                    </li>
+                  {/each}
+                </ul>
+              </div>
+            {/if}
+          </div>
+        {/if}
       {/each}
     </nav>
 
-    <div class="flex shrink-0 items-center gap-3">
+    <div class="flex shrink-0 items-center gap-2">
       <div class="hidden sm:block"><LangSwitch /></div>
-      <a href={waAgri} target="_blank" rel="noopener" class="btn-primary hidden !px-5 !py-2.5 lg:inline-flex xl:hidden">
-        <i class="ph-fill ph-whatsapp-logo text-lg"></i>
-        {$_('nav.order')}
+      <a href={waAgri} target="_blank" rel="noopener" class="btn-primary hidden !px-5 !py-2.5 !text-[15px] md:inline-flex">
+        {$_('nav.order')}<i class="ph-bold ph-arrow-right"></i>
       </a>
       <button
-        class="flex size-11 items-center justify-center rounded-full bg-forest text-xl text-paper xl:hidden"
+        class="flex size-11 items-center justify-center rounded-full bg-ink text-xl text-white xl:hidden"
         aria-label={$_('nav.menu')}
         aria-expanded={open}
         bind:this={menuBtn}
@@ -133,8 +147,7 @@
               class="menu-line flex items-baseline gap-4 py-3.5 {isActive(l.href) ? 'text-sun' : 'hover:text-sun'}"
               style="animation-delay:{180 + i * 45}ms"
             >
-              <span class="font-label text-xs text-paper/40">{String(i + 1).padStart(2, '0')}</span>
-              <span class="font-display text-[34px] leading-none tracking-tight sm:text-5xl">{$_('nav.' + l.key)}</span>
+              <span class="font-display font-semibold text-[34px] leading-none tracking-tight sm:text-5xl">{$_('nav.' + l.key)}</span>
               {#if isActive(l.href)}<i class="ph-fill ph-plant ml-auto self-center text-xl"></i>{/if}
             </a>
           </li>
@@ -144,12 +157,12 @@
       <div class="menu-foot flex flex-col gap-6" style="animation-delay:{180 + NAV.length * 45}ms">
         <div class="grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <p class="font-label text-[11px] uppercase tracking-[0.14em] text-paper/45">{$_('footer.contactTitle')}</p>
-            <a href={TEL_1_HREF} class="block pt-2 font-display text-xl hover:text-sun">{TEL_1}</a>
-            <a href={TEL_2_HREF} class="block font-display text-xl hover:text-sun">{TEL_2}</a>
+            <p class="text-[14px] text-paper/45">{$_('footer.contactTitle')}</p>
+            <a href={TEL_1_HREF} class="block pt-2 font-display font-semibold text-xl hover:text-sun">{TEL_1}</a>
+            <a href={TEL_2_HREF} class="block font-display font-semibold text-xl hover:text-sun">{TEL_2}</a>
           </div>
           <div>
-            <p class="font-label text-[11px] uppercase tracking-[0.14em] text-paper/45">{$_('footer.followTitle')}</p>
+            <p class="text-[14px] text-paper/45">{$_('footer.followTitle')}</p>
             <div class="flex flex-wrap gap-2 pt-3">
               {#each socials as so}
                 <a href={so.href} target="_blank" rel="noopener" aria-label={$_('channels.' + so.key)}

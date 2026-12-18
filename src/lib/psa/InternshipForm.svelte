@@ -113,24 +113,24 @@
   }
 
   // « Terroir » fields: paper boxes with a hairline border, moss focus ring.
-  const fieldBase = 'w-full rounded-2xl border border-ink/10 bg-paper px-4 py-3.5 outline-none';
+  const fieldBase = 'w-full rounded-2xl border border-line bg-paper px-4 py-3.5 outline-none';
   const iconFieldBase =
-    'flex items-center justify-start gap-3 rounded-2xl border border-ink/10 bg-paper px-4 py-3.5 text-ink/50 has-[input:focus]:border-moss';
+    'flex items-center justify-start gap-3 rounded-2xl border border-line bg-paper px-4 py-3.5 text-ink/50 has-[input:focus]:border-moss';
   const iconInput = 'w-full bg-transparent text-ink outline-none placeholder:font-medium placeholder:text-ink/40';
-  const labelBase = 'block pb-2 text-xs font-bold uppercase tracking-[0.12em] text-ink/60';
+  const labelBase = 'block pb-2 text-sm font-bold  text-ink/60';
   /** @param {unknown} err */
   const ring = (err) => (err ? 'border-clay' : 'focus:border-moss');
   /** @param {string} current @param {string} value */
   const chip = (current, value) =>
     `rounded-full px-4 py-2.5 text-sm font-semibold duration-300 ${
-      current === value ? 'bg-forest text-paper' : 'border border-ink/10 bg-paper hover:border-forest'
+      current === value ? 'bg-ink text-white' : 'border border-line bg-paper hover:border-forest'
     }`;
 </script>
 
 <div class="grid grid-cols-12 items-start gap-6">
   <!-- Steps sidebar (working-processed design) -->
   <div class="col-span-12 md:col-span-4 xl:col-span-3 xl:col-start-2">
-    <div class="rounded-[28px] bg-cream p-4 sm:p-8">
+    <div class="rounded-[24px] bg-cream p-4 sm:p-8 border border-line">
       <ul class="flex flex-col gap-8">
         {#each stepLabels as label, i}
           <li class="relative">
@@ -167,7 +167,7 @@
             {#if i < stepLabels.length - 1}
               <span
                 class="absolute left-[26px] top-full h-6 border-l-2 border-dotted {i < step
-                  ? 'border-g400'
+ ? 'border-g400'
                   : 'border-n30'}"
               ></span>
             {/if}
@@ -181,7 +181,7 @@
   <div class="col-span-12 md:col-span-8 xl:col-span-6 xl:col-start-6">
     <form
       id="psa-stage-form"
-      class="rounded-[32px] bg-cream p-6 font-medium sm:p-10"
+      class="rounded-[32px] bg-cream p-6 font-medium sm:p-10 border border-line"
       method="POST"
       use:enhance
     >
@@ -370,7 +370,7 @@
           <div>
             <p class={labelBase}>{$_('stage.fCvFile')}</p>
             <FileDropzone bind:file={cvFile} bind:error={cvFileError} />
-            <p class="pt-2 text-xs text-n300">{$_('stage.fCvFileNote')}</p>
+            <p class="pt-2 text-sm text-n300">{$_('stage.fCvFileNote')}</p>
           </div>
 
           <div>

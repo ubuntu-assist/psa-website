@@ -47,48 +47,6 @@ export function scrollProgress(node, { cb, start = 1, end = 0 }) {
   };
 }
 
-/**
- * Magnetic button: the element drifts toward the pointer when it comes near, its label
- * counter-drifts slightly (depth), and both ease back on leave. Desktop pointers only.
- * @param {HTMLElement} node
- * @param {{ strength?: number }} [opts]
- */
-export function magnetic(node, { strength = 0.3 } = {}) {
-  if (reducedMotion() || !finePointer()) return;
-  const cur = { x: 0, y: 0 };
-  const target = { x: 0, y: 0 };
-  let raf = 0;
-  let near = false;
-  const loop = () => {
-    cur.x = lerp(cur.x, target.x, 0.15);
-    cur.y = lerp(cur.y, target.y, 0.15);
-    node.style.transform = `translate3d(${cur.x.toFixed(2)}px, ${cur.y.toFixed(2)}px, 0)`;
-    node.style.setProperty('--mx', `${(-cur.x * 0.35).toFixed(2)}px`);
-    node.style.setProperty('--my', `${(-cur.y * 0.35).toFixed(2)}px`);
-    raf = Math.abs(cur.x - target.x) + Math.abs(cur.y - target.y) > 0.05 || near ? requestAnimationFrame(loop) : 0;
-  };
-  /** @param {PointerEvent} e */
-  const onMove = (e) => {
-    const r = node.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
-    near = Math.hypot(dx, dy) < Math.max(r.width, r.height) * 0.9;
-    target.x = near ? dx * strength : 0;
-    target.y = near ? dy * strength : 0;
-    if (!raf) raf = requestAnimationFrame(loop);
-  };
-  addEventListener('pointermove', onMove, { passive: true });
-  return {
-    destroy() {
-      removeEventListener('pointermove', onMove);
-      cancelAnimationFrame(raf);
-      node.style.transform = '';
-    }
-  };
-}
-
 const SEEDS = [
   // leaf
   '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M1 11C1 5 5 1 11 1 11 7 7 11 1 11Z" fill="currentColor"/></svg>',

@@ -1,8 +1,9 @@
 <script>
+  import SectionHead from '$lib/psa/SectionHead.svelte';
   import { _, json } from 'svelte-i18n';
   import PageHeader from '$lib/psa/PageHeader.svelte';
   import { reveal } from '$lib/psa/reveal.js';
-  import { DON, actionsIcons, actionsImages, glyph, wa } from '$lib/psa/data.js';
+  import { DON, actionsIcons, actionsImages, wa } from '$lib/psa/data.js';
   import { burst, clipReveal } from '$lib/psa/motion.js';
   import { toast } from '$lib/psa/toast.svelte.js';
 
@@ -34,8 +35,8 @@
   <button
     type="button"
     onclick={(e) => copy(key, value, e)}
-    class="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors duration-300 {copied === key
-      ? 'bg-moss text-paper'
+    class="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold transition-colors duration-300 {copied === key
+ ? 'bg-moss text-paper'
       : dark
         ? 'bg-paper/10 text-paper hover:bg-paper/20'
         : 'bg-ink/5 hover:bg-ink/10'}"
@@ -55,16 +56,13 @@
 <!-- Les actions -->
 <section class="s-pad">
   <div class="container">
-    <h2 class="t-h2 max-w-[760px]" use:reveal>{$_('actionsPage.heading')}</h2>
+    <SectionHead label={$_('labels.actions')} title={$_('actionsPage.heading')} />
     <div class="grid gap-4 pt-14 md:grid-cols-3">
       {#each items as a, i}
-        <article class="group flex flex-col overflow-hidden rounded-[28px] {tones[i]} p-2.5" use:reveal={{ delay: i * 100 }}>
-          <div class="relative aspect-[4/3] overflow-hidden rounded-[20px]" use:clipReveal={{ delay: 200 + i * 120 }}>
+        <article class="group flex flex-col overflow-hidden rounded-[24px] {tones[i]} p-2.5" use:reveal={{ delay: i * 100 }}>
+          <div class="relative aspect-[4/3] overflow-hidden rounded-[24px]" use:clipReveal={{ delay: 200 + i * 120 }}>
             <img src="/assets/images/{a.image}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
             <div class="absolute inset-0 bg-gradient-to-t from-forest/80 via-forest/10 to-transparent"></div>
-            <span class="absolute left-3 top-3 flex size-10 items-center justify-center rounded-full bg-paper/90 text-lg text-forest backdrop-blur">
-              <i class="ph-bold {a.icon}"></i>
-            </span>
             <p class="t-display absolute bottom-4 left-5 text-[56px] text-paper md:text-[64px]">{a.value}</p>
           </div>
           <div class="p-5 pt-6">
@@ -78,14 +76,12 @@
 </section>
 
 <!-- Appel + dons -->
-<section id="don" class="grain pat-seeds glow-emerald scroll-mt-24 overflow-hidden bg-forest text-paper">
+<section id="don" class="panel scroll-mt-24 bg-ink text-white">
   <div class="container relative z-10 s-pad">
     <div class="grid grid-cols-12 gap-y-10 lg:gap-x-10">
       <div class="col-span-12 lg:col-span-5">
-        <div class="lg:sticky lg:top-32" use:reveal>
-          <img src={glyph('visage', true)} alt="" class="w-[170px] lg:w-[220px]" />
-          <h2 class="t-h2 pt-8">{$_('actionsPage.appeal')}</h2>
-          <p class="t-lead pt-6 !text-paper/70">{$_('actionsPage.donText')}</p>
+        <div class="lg:sticky lg:top-32">
+          <SectionHead stacked dark label={$_('labels.don')} title={$_('actionsPage.appeal')} intro={$_('actionsPage.donText')} />
           <p class="pt-10 text-sm text-paper/60">{$_('actionsPage.thanks')}</p>
           <a href={wa($_('actionsPage.waMessage'))} target="_blank" rel="noopener" class="btn-sun mt-5">
             <i class="ph-fill ph-whatsapp-logo text-lg"></i>{$_('actionsPage.thanksCta')}
@@ -98,22 +94,22 @@
         {#each [{ k: 'momo', label: 'actionsPage.momo', value: DON.momo, dot: 'bg-[#FFCC00]' }, { k: 'om', label: 'actionsPage.om', value: DON.om, dot: 'bg-[#FF7900]' }] as m}
           <div class="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-paper/15 p-6" use:reveal>
             <div>
-              <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-paper/60">
+              <p class="flex items-center gap-2 text-sm font-bold text-paper/60">
                 <span class="size-2.5 rounded-full {m.dot}"></span>{$_(m.label)}
               </p>
-              <p class="pt-2 font-display text-3xl tracking-tight">{m.value}</p>
+              <p class="pt-2 font-display font-semibold text-3xl tracking-tight">{m.value}</p>
             </div>
             {@render copyBtn(m.k, m.value.replace(/\s/g, ''), true)}
           </div>
         {/each}
 
         <div class="rounded-[24px] bg-paper p-6 text-ink md:p-8" use:reveal>
-          <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-ink/60">
+          <p class="flex items-center gap-2 text-sm font-bold text-ink/60">
             <i class="ph-bold ph-bank text-base text-moss"></i>{$_('actionsPage.bank')}
           </p>
           <dl class="pt-3">
             {#each DON.rib as r}
-              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 py-3.5 last:border-0">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line py-3.5 last:border-0">
                 <dt class="text-sm text-ink/60">{$_('actionsPage.rib.' + r.key)}</dt>
                 <dd class="flex items-center gap-3">
                   <span class="font-mono text-[15px] font-bold tracking-tight">{r.value}</span>

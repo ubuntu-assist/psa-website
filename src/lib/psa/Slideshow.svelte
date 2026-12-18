@@ -75,7 +75,7 @@
   aria-label={ph.caption}
 >
   <div class="flex items-center justify-between gap-4 px-4 py-4 sm:px-8 {closing ? 'opacity-0' : ''} transition-opacity">
-    <p class="font-label text-sm tabular-nums text-paper/60">{String(index + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</p>
+    <p class="text-sm tabular-nums text-paper/60">{String(index + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</p>
     <button class="flex size-12 items-center justify-center rounded-full bg-paper text-xl text-ink" aria-label={$_('common.close')} onclick={close}>
       <i class="ph-bold ph-x"></i>
     </button>
@@ -83,7 +83,7 @@
 
   <div class="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20" onpointerdown={down} onpointerup={up} role="presentation">
     {#key index}
-      <img bind:this={img} src={ph.image} alt={ph.caption} class="h-full w-auto max-w-full rounded-[20px] object-contain" draggable="false" />
+      <img bind:this={img} src={ph.image} alt={ph.caption} class="h-full w-auto max-w-full rounded-[24px] object-contain" draggable="false" />
     {/key}
     {#if photos.length > 1}
       <button class="absolute left-3 top-1/2 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full bg-paper/10 text-xl hover:bg-paper hover:text-ink sm:flex" aria-label="←" onclick={() => go(-1)}>
@@ -96,7 +96,7 @@
   </div>
 
   <div class="px-4 pb-5 pt-4 sm:px-8 {closing ? 'opacity-0' : ''} transition-opacity">
-    <p class="text-center font-display text-lg">{ph.caption}</p>
+    <p class="text-center font-display font-semibold text-lg">{ph.caption}</p>
     {#if photos.length > 1}
       <ul class="mx-auto mt-4 flex max-w-full justify-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
         {#each photos as p, k}

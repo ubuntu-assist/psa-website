@@ -4,7 +4,7 @@
   // sent pre-filled to PSA's WhatsApp. Works with the keyboard; values are real form controls.
   import { _, json } from 'svelte-i18n';
   import { glyph, wa } from './data.js';
-  import { burst, magnetic } from './motion.js';
+  import { burst } from './motion.js';
 
   const roles = $derived(/** @type {string[]} */ ($json('quickQuote.roles') || []));
   const whens = $derived(/** @type {string[]} */ ($json('quickQuote.whenOptions') || []));
@@ -29,15 +29,13 @@
     'mx-1 inline-block border-0 border-b-2 border-dashed border-moss/50 bg-transparent px-1 font-display italic text-moss outline-none transition-colors focus:border-solid focus:border-moss';
 </script>
 
-<form onsubmit={send} class="grain pat-seeds relative overflow-hidden rounded-[32px] bg-forest p-6 text-paper sm:p-10" novalidate>
+<form onsubmit={send} class="relative overflow-hidden rounded-[32px] bg-ink p-6 text-white sm:p-10" novalidate>
   <img src={glyph('planteur', true)} alt="" class="absolute bottom-0 right-8 hidden w-[270px] lg:block xl:right-14 xl:w-[320px]" />
   <div class="relative z-10 lg:pr-[290px] xl:pr-[370px]">
-    <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-sun">
-      <i class="ph-bold ph-lightning"></i>{$_('quickQuote.title')}
-    </p>
-    <p class="pt-2 text-paper/70">{$_('quickQuote.intro')}</p>
+    <p class="t-badge !px-4 !py-1.5 is-dark">{$_('quickQuote.title')}</p>
+    <p class="pt-4 font-serif text-[20px] italic text-white/80">{$_('quickQuote.intro')}</p>
 
-    <p class="pt-8 font-display text-2xl leading-[1.9] sm:text-[30px]">
+    <p class="pt-8 font-display font-semibold text-2xl leading-[1.9] sm:text-[30px]">
       {$_('quickQuote.iAm')}
       <select bind:value={role} aria-label={$_('quickQuote.iAm')} class="{ctl} !text-sun [&>option]:text-ink">
         {#each roles as r, i}<option value={i}>{r}</option>{/each}
@@ -55,7 +53,7 @@
     </p>
     {#if error}<p class="pt-2 text-sm font-semibold text-sunsoft" role="alert">{$_('quickQuote.needRequired')}</p>{/if}
 
-    <button type="submit" class="btn-sun mt-8" use:magnetic>
+    <button type="submit" class="btn-sun mt-8">
       <i class="ph-fill ph-whatsapp-logo text-lg"></i>{$_('quickQuote.send')}
     </button>
   </div>
