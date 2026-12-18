@@ -844,6 +844,32 @@ input[type="number"] {
   }
 }
 
+.hero-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+  opacity: 0.22;
+}
+@media (min-width: 768px) {
+  .hero-fade {
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 78% 30%, #000 28%, transparent 74%);
+    mask-image: radial-gradient(ellipse 75% 70% at 78% 30%, #000 28%, transparent 74%);
+    opacity: 0.9;
+  }
+}
+.hero-float {
+  animation: hero-float 7s ease-in-out infinite;
+}
+@keyframes hero-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-float {
+    animation: none;
+  }
+}
+
 /* blog discussion (CommentsSection) */
 .c-body {
   @apply text-[17px] leading-[1.7] text-ink/85;

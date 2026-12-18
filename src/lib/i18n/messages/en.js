@@ -197,6 +197,7 @@ export default {
     badge1: 'Certified seed activity',
     badge2: 'Organic farming',
     tagline: 'The assurance of agricultural and rural success, from sowing to harvest.',
+    call: 'Call PSA',
     cta: 'Order on WhatsApp'
   },
 
